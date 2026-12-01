@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-50-kalman-filtered-credit-cycle"
+version = "0.1.0"
+description = "Runs a high-yield bond book that is rebalanced every month against a latent credit cycle. Every name's default intensity rises and falls with a common unobserved cycle, an Ornstein-Uhlenbeck process that the model never observes directly; what it sees is the monthly default count of a large rated panel, a Poisson signal whose mean moves with the cycle, and it nowcasts the cycle with a Kalman filter. Ratings, and therefore spreads, are reviewed once a year on a staggered calendar, so at any time some quotes are fresh and others are up to eleven months stale. Each month the long-only mean-variance book is rebuilt from the quotes and the filtered default probabilities: it leans towards the names whose stale quotes still pay for a risk that has since faded and away from those whose quotes have fallen behind a deteriorating cycle. The benchmark is the equal-weighted book on the same quotes and defaults."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_50_kalman_filtered_credit_cycle = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

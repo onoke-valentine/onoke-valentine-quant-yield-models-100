@@ -20,7 +20,7 @@ scenarios · uplift: Sharpe(model) − Sharpe(benchmark) · tests: `pytest` resu
 
 | Family | Models | Mean yield | Mean Sharpe | Mean benchmark Sharpe | Models beating benchmark | Tests passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| Credit Derivative Optimization | 47 | +2.96% | 0.69 | 0.38 | 47/47 | 47/47 |
+| Credit Derivative Optimization | 50 | +3.13% | 0.70 | 0.35 | 50/50 | 50/50 |
 | Portfolio Optimization | 0 | — | — | — | — | — |
 
 ## Credit Derivative Optimization (50 repositories)
@@ -73,7 +73,10 @@ scenarios · uplift: Sharpe(model) − Sharpe(benchmark) · tests: `pytest` resu
 | 44 | [`credit-44-liquidity-driven-coupon-default`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-44-liquidity-driven-coupon-default) | Liquidity-Driven Coupon Default | +3.89% | +6.10% | 0.64 | -3.63% | 0.35 | passed |
 | 45 | [`credit-45-pca-hedged-credit-carry`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-45-pca-hedged-credit-carry) | PCA-Hedged Credit Carry | +5.90% | +12.21% | 0.48 | -12.18% | 0.35 | passed |
 | 46 | [`credit-46-davis-lo-infectious-defaults`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-46-davis-lo-infectious-defaults) | Davis-Lo Infectious Defaults | +2.40% | +6.93% | 0.35 | -6.45% | 0.30 | passed |
+| 47 | [`credit-47-altman-z-score-loss-model`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-47-altman-z-score-loss-model) | Altman Z'-Score Loss Model | +6.31% | +6.39% | 0.99 | -2.01% | 0.82 | passed |
 | 48 | [`credit-48-variance-gamma-structural-default`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-48-variance-gamma-structural-default) | Variance-Gamma Structural Default | +5.11% | +7.22% | 0.71 | -5.20% | 0.29 | passed |
+| 49 | [`credit-49-credit-quality-drift`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-49-credit-quality-drift) | Credit-Quality Drift (Rating Momentum) | +2.42% | +5.17% | 0.47 | -4.59% | 0.76 | passed |
+| 50 | [`credit-50-kalman-filtered-credit-cycle`](https://github.com/onoke-valentine/quant-yield-models-100/tree/main/credit/credit-50-kalman-filtered-credit-cycle) | Kalman-Filtered Credit Cycle | +8.47% | +6.81% | 1.24 | -1.19% | 1.17 | passed |
 
 ## Portfolio Optimization (50 repositories)
 
