@@ -331,6 +331,17 @@ def _cell(value, kind: str) -> str:
     return str(value)
 
 
+PUBLISHED_PATH = HERE / "published.json"
+
+
+def _repo_url(rec: dict) -> str:
+    """Link to the model's code: its standalone repository once published, else its folder in the catalogue repository."""
+    published = json.loads(PUBLISHED_PATH.read_text()) if PUBLISHED_PATH.exists() else {}
+    if rec["slug"] in published:
+        return f"https://github.com/{ORG}/{rec['slug']}"
+    return f"https://github.com/{ORG}/{CATALOG_REPO}/tree/main/{rec.get('dir') or rec['family'] + '/' + rec['slug']}"
+
+
 def _table(rows: list[dict]) -> str:
     head = (
         "| # | Repository | Model | yield | vol | Sharpe | CVaR95 | uplift | tests |\n"
@@ -341,10 +352,10 @@ def _table(rows: list[dict]) -> str:
         m = rec.get("metrics") or {}
         name = rec["slug"]
         body.append(
-            "| {idx} | [`{name}`](https://github.com/{org}/{name}) | {title} | {y} | {v} | {s} | {c} | {u} | {t} |".format(
+            "| {idx} | [`{name}`]({url}) | {title} | {y} | {v} | {s} | {c} | {u} | {t} |".format(
                 idx=rec["index"],
                 name=name,
-                org=ORG,
+                url=_repo_url(rec),
                 title=rec["title"],
                 y=_cell(m.get("ann_yield"), "pct"),
                 v=_cell(m.get("ann_vol"), "pct"),
@@ -436,6 +447,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.catalog:
         results = load_results()
+        stale = [k for k, v in results.items() if not (ROOT / v.get("dir", "")).is_dir()]
+        for k in stale:                                                          # superseded slugs / abandoned models
+            del results[k]
+        if stale:
+            save_results(results)
+            print("dropped stale records:", ", ".join(stale))
         write_catalog(results)
         write_root_readme()
         print(f"wrote CATALOG.md and README.md from {len(results)} results")
