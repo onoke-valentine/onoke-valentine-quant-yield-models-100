@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-49-credit-quality-drift"
+version = "0.1.0"
+description = "Prices a ten-name high-yield book when credit quality drifts. Each name's default intensity follows an exponential path with its own drift: deteriorating names see their hazard rise every year, improving names see it fall, the empirical regularity behind rating momentum. The model prices every bond at its holding-horizon average default probability, the market quotes every name at today's spot probability, so it overcharges the names that are getting safer and undercharges the ones that are getting riskier. The long-only mean-variance book is built on the horizon-average probabilities; defaults are simulated on a Gaussian copula whose thresholds move with each name's intensity path. The benchmark is the equal-weighted book on the same scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_49_credit_quality_drift = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
