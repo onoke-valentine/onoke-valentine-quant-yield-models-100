@@ -1,0 +1,189 @@
+# Black-Cox First-Passage Credit Portfolio
+
+**Model 3 of 100** · `Credit Derivative Optimization` · part of the
+[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+
+Replaces the Merton 'default only at horizon' assumption with the
+Black-Cox (1976) first-passage model: the obligor defaults the moment its asset
+value touches a safety-covenant barrier, which strictly raises default
+probabilities for every obligor and therefore the yield required to hold the
+bond. The closed-form survival probability feeds a long-only mean-variance
+allocation across the ten obligors.
+
+This is a complete, standalone, runnable repository. It answers one question:
+**how much yield does the structure earn per unit of risk taken?**
+`run_simulation.py` prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy *and* of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.
+
+## Mathematical formulation
+
+**First-passage default.** Asset value follows $dV = \mu V\,dt + \sigma V\,dW$
+and default occurs at the first hitting time of the barrier
+$B_k = \kappa F_k$, where $\kappa$ is the safety covenant and $F_k = L_k V_k$
+the face value of debt. The survival probability over horizon $\tau$ is
+
+$$
+S_k(\tau) = \Phi\!\left(\frac{\ln(V_k/B_k) + (\mu-\tfrac12\sigma_k^2)\tau}{\sigma_k\sqrt\tau}\right)
+- \left(\frac{B_k}{V_k}\right)^{2\mu/\sigma_k^2 - 1}
+ \Phi\!\left(\frac{\ln(B_k/V_k) + (\mu-\tfrac12\sigma_k^2)\tau}{\sigma_k\sqrt\tau}\right),
+$$
+
+so $P_k = 1 - S_k(\tau) > \Phi(-\mathrm{DD}_k)$: a barrier that can be touched
+*before* the horizon always defaults at least as often as a terminal test.
+Because $V_k = 1$ and $F_k = L_k$, only the ratio $B_k/V_k = \kappa L_k$ enters.
+
+The annual probability is converted to the per-period probability through the
+implied hazard $\lambda_k = -\ln(1-P_k)/\tau$, $p_k = 1-e^{-\lambda_k h}$, and
+defaults are simulated with a one-factor Gaussian copula
+$a_k = \sqrt\rho Z + \sqrt{1-\rho}\,\varepsilon_k$, default iff $a_k < -\Phi^{-1}(1-p_k)$.
+
+**Optimisation.** $\max_{\mathbf w}\ \mathbf w^\top\boldsymbol\mu - \tfrac{\gamma}{2}\mathbf w^\top\Sigma\mathbf w$
+with $\mu_k = s_k h - p_k\,\mathrm{LGD}$ and
+$\Sigma = \rho\,\mathbf s\mathbf s^\top + (1-\rho)\,\mathrm{diag}(\mathbf s^2) + \sigma^2_{\text{mtm}} h I$,
+$s_k = \mathrm{LGD}\sqrt{p_k(1-p_k)}$, subject to $\sum w_k = 1$, $0\le w_k\le w_{\max}$.
+
+**How the risk-adjusted yield is computed.**  Let $r_{t,n}$ be the return of
+the model strategy in period $t$ of scenario $n$ and $\bar r_{t,n}$ the return
+of the equal-weighted benchmark on the *same* scenario.  With $h = 1/\text{ppy}$
+and $T$ periods, the annualised yield of a scenario is
+$y_n = \left(\prod_{t=1}^{T}(1+r_{t,n})\right)^{\text{ppy}/T} - 1$ and the
+reported statistics are
+$\bar y = \mathbb{E}[y_n]$, $\sigma = \mathbb{E}[\sqrt{\text{ppy}}\,\mathrm{sd}(r_{\cdot,n})]$,
+$\mathrm{Sharpe} = \bar y/\sigma$, $\mathrm{CVaR}_{95} = \mathbb{E}[y_n \mid y_n \le q_{05}(y)]$
+and $\mathrm{MaxDD} = \mathbb{E}[\min_t (P_t/\max_{s\le t} P_s - 1)]$ with $P_t$ the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+*uplift* is $\mathrm{Sharpe}_{\text{model}} - \mathrm{Sharpe}_{\text{benchmark}}$.
+
+## Parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `n_paths` | `10000` | Number of Monte-Carlo scenarios. |
+| `seed` | `7` | Random seed of the base case (results are reproducible). |
+| `ppy` | `12` | Periods per year used for annualisation. |
+| `T` | `60` | Number of simulated periods (horizon = `T / ppy` years). |
+| `spreads` | `(11.0, 8.4, 7.5, 5.2, 4.4, 3.1, 2.0, 1.4, 0.9, 0.6)` | Annual credit spread of each obligor, in percent (11.0 = 11%). |
+| `asset_vols` | `(0.45, 0.38, 0.32, 0.27, 0.25, 0.22, 0.18, 0.15, 0.12, 0.1)` | Asset-value volatility of each obligor. |
+| `leverage` | `(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)` | Debt face value over asset value of each obligor. |
+| `asset_drift` | `0.04` | Drift of the asset-value process. |
+| `horizon` | `1.0` | Calibration horizon of the structural model, in years. |
+| `lgd` | `0.45` | Loss given default. |
+| `correlation` | `0.18` | One-factor default / asset-return correlation. |
+| `mtm_vol` | `0.03` | Annual volatility of mark-to-market spread noise. |
+| `risk_aversion` | `4.0` | Mean-variance risk aversion (higher = more diversified). |
+| `max_weight` | `0.35` | Long-only position cap per obligor. |
+| `covenant` | `0.9` | Safety covenant: barrier = covenant * debt face value. |
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+```
+
+Requires Python 3.9+ with NumPy and SciPy only.
+
+## Benchmark output
+
+Captured verbatim from `python run_simulation.py` (seed `7`, deterministic):
+
+```text
+Black-Cox First-Passage Credit Portfolio  [credit]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +2.53%    +5.99%    0.423    0.512     -4.95%    -11.37%
+benchmark (equal wt)       +1.29%    +4.79%    0.268    0.336     -3.71%     -9.56%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.155   yield +1.25 bps   vol +1.19 bps
+vs benchmark          : alpha +1.38% p.a.   beta 0.952
+model diagnostics     : EL_annual=0.0280865, PD_annual_weighted=0.0591125, PD_merton_weighted=0.0603308, UL_annual=0.0583429, spread_carry=0.0549744
+hit rate (positive yr): 79.7%
+BENCHMARK_JSON {"alpha": 0.013773, "ann_vol": 0.059858, "ann_yield": 0.025328, "benchmark_ann_vol": 0.047928, "benchmark_ann_yield": 0.012861, "benchmark_cvar95": -0.037051, "benchmark_sharpe": 0.2683, "beta": 0.9522, "cvar95": -0.049473, "family": "credit", "hit_rate": 0.7972, "index": 3, "max_drawdown": -0.113697, "n_paths": 10000, "n_periods": 60, "seed": 7, "sharpe": 0.4231, "sharpe_uplift": 0.1548, "slug": "credit-03-black-cox-first-passage", "sortino": 0.5124, "title": "Black-Cox First-Passage Credit Portfolio", "x_EL_annual": 0.028086, "x_PD_annual_weighted": 0.059113, "x_PD_merton_weighted": 0.060331, "x_UL_annual": 0.058343, "x_spread_carry": 0.054974}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       2.47%     6.07%    0.408
+    11       2.51%     5.99%    0.418
+    23       2.57%     5.96%    0.431
+    41       2.55%     6.01%    0.425
+    97       2.53%     6.01%    0.420
+mean +/- sd      : 2.52% +/- 0.04%   Sharpe 0.420 +/- 0.008
+
+[sensitivity] covenant sweep (n_paths=4000)
+      covenant   ann yield   ann vol   Sharpe
+           0.8       5.44%     5.97%    0.912
+           0.9       2.47%     6.07%    0.408
+             1      -0.44%     5.07%   -0.086
+           1.1      -5.92%    10.53%   -0.562
+```
+
+### Reading the benchmark
+
+| Quantity | Meaning |
+| --- | --- |
+| `ann yield` | Annualised yield of the strategy, averaged over all scenarios. |
+| `ann vol` | Annualised volatility of the period returns. |
+| `Sharpe` | Yield per unit of volatility — the headline risk-adjusted yield. |
+| `Sortino` | Yield per unit of *downside* volatility. |
+| `CVaR95` | Expected annualised yield in the worst 5% of scenarios. |
+| `MaxDD` | Expected maximum peak-to-trough drawdown of a scenario path. |
+| `alpha` / `beta` | Annualised intercept and slope of the strategy's period returns regressed on the benchmark. |
+
+**Headline result: the model strategy earns an annualised yield of
+— with a Sharpe ratio of —, against
+— and — for the benchmark — a
+risk-adjusted uplift of — Sharpe points.**
+
+The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (`covenant`) to show how the yield/risk trade-off
+moves.
+
+## Repository layout
+
+| File | Purpose |
+| --- | --- |
+| `model.py` | The model: parameters, `simulate()` with the model-specific mathematics, and the shared risk-adjusted yield harness. |
+| `run_simulation.py` | Executable driver: base case, multi-seed robustness, one-way sensitivity sweep. |
+| `tests/test_model.py` | `11` pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour. |
+| `requirements.txt` | Runtime and test dependencies (NumPy, SciPy, pytest). |
+| `pyproject.toml` | Packaging metadata and pytest configuration. |
+| `LICENSE` | MIT. |
+
+## Using the model programmatically
+
+```python
+import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result["stats"]["ann_yield"], result["stats"]["sharpe"])
+print(result["extra"])            # model-specific diagnostics (PD, EL, capital, ...)
+```
+
+## Testing
+
+```bash
+pytest -q
+```
+
+The suite is deterministic (fixed seeds) and runs in a few seconds.
+
+## Notes, limits and extensions
+
+The model is deliberately self-contained: parameters are calibrated to
+plausible but illustrative values, and the benchmark is an equal-weighted
+naive book simulated on exactly the same scenarios, so differences are
+attributable to the model rather than to the scenario draw. Natural
+extensions are: calibrating the parameters to market data, adding
+transaction costs and liquidity haircuts, and re-running the sensitivity
+sweep in `run_simulation.py` over the region your book actually occupies.
+
+## License
+
+MIT © 2026 Onoke Valentine — see [LICENSE](LICENSE).
