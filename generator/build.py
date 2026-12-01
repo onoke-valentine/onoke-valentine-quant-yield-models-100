@@ -172,6 +172,8 @@ def render_files(spec: dict, benchmark_output: str = "", test_count: int = 0) ->
         if spec.get("weights") == "long_only"
         else templates.WEIGHT_TEST_LONG_SHORT
         if spec.get("weights") == "long_short"
+        else templates.WEIGHT_TEST_HEDGED
+        if spec.get("weights") == "hedged"
         else "",
         "RISK_TEST": templates.RISK_TEST if spec.get("risk_test") else "",
         "EXTRA_TESTS": spec.get("extra_tests", "").strip("\n"),

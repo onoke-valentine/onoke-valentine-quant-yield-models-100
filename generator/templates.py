@@ -484,6 +484,22 @@ def test_weights_are_feasible() -> None:
     assert np.isclose(w.sum(), 1.0, atol=1e-6)
 '''
 
+WEIGHT_TEST_HEDGED = '''
+
+def test_weights_are_feasible() -> None:
+    """The book is a long/short relative-value position plus a derivative hedge leg, so only the
+    name weights are constrained: matched notional, every position within its cap, finite."""
+    params = model.Params(**{**model.DEFAULTS, **SMALL})
+    out = model.simulate(params, np.random.default_rng(4))
+    assert out.w is not None
+    w = np.asarray(out.w, dtype=float)
+    assert np.all(np.isfinite(w))
+    names = w[:-1]
+    assert abs(float(names.sum())) < 1e-6
+    assert np.all(np.abs(names) <= params.max_weight + 1e-9)
+    assert abs(float(w[-1])) <= params.index_cap + 1e-9
+'''
+
 RISK_TEST = '''
 
 def test_higher_risk_aversion_does_not_increase_volatility() -> None:
