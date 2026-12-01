@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-46-davis-lo-infectious-defaults"
+version = "0.1.0"
+description = "Prices a ten-name high-yield bond book when defaults are contagious. Obligors sit on a chain; each first defaults on its own one-factor asset shock, as in a standard Gaussian copula, but an obligor whose upstream neighbour has defaulted catches the default with a fixed probability, the Davis-Lo business-peak extension. The model's default probability for every obligor is therefore its standalone probability plus the contagion flowing down the chain, which an exact recursion delivers, and the mean-variance book is built on those infectious probabilities. The market quotes every name on its standalone probability with a name-specific error, so it underprices the expected loss of every obligor downstream of a weak neighbour. The benchmark is the equal-weighted book on the same contagious scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_46_davis_lo_infectious_defaults = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

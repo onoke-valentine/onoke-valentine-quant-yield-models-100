@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-43-cdo-tranche-skew-relative-value"
+version = "0.1.0"
+description = "Prices the four standard tranches (0-3, 3-6, 6-9 and 9-15%) of a five-year collateralised debt obligation on an investment-grade ten-name universe with a one-factor Student-t copula, computing the loss distribution of every tranche exactly by enumerating the default subsets of the pool under a quadrature over the common factor and the chi-square mixing variable. The market quotes the same pool with the Gaussian copula at the same asset correlation plus a premium that is large in the equity tranche and small in the senior one; the base correlation implied by each quote through the large-pool Vasicek formula is the market's skew, and inverting the same formula on the model's fair spreads gives the skew the model believes in. Heavy default clustering makes equity protection cheaper and senior protection dearer than the Gaussian market thinks, so a mean-variance book sells protection on the tranches whose quotes exceed the model's expected loss the most per unit of risk and buys the senior tranche, whose quote is below its expected loss, as the tail hedge; the benchmark is an equal-weighted position in the four tranches on identical default scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_43_cdo_tranche_skew_relative_value = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

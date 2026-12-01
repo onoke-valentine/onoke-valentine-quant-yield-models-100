@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-31-marshall-olkin-common-shock-defaults"
+version = "0.1.0"
+description = "Models default dependence with the Marshall-Olkin shock model: every name carries an idiosyncratic Poisson default clock, but sector and economy-wide shocks arrive on their own Poisson processes and trigger several names at once, so default times share a singular component. The model knows each name's probability of being carried away by a shock, while the market prices every name on its sector's average susceptibility plus a premium. The mean-variance book therefore tilts towards names that are overcharged for shock risk they do not actually carry, and is compared with an equal-weighted book on the same shock paths."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_31_marshall_olkin_common_shock_defaults = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

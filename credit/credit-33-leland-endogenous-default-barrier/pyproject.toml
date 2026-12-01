@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-33-leland-endogenous-default-barrier"
+version = "0.1.0"
+description = "Uses the Leland (1994) structural model in which the default barrier is not a covenant but an optimal decision: equity holders service the perpetual coupon as long as the equity has value and default when the firm value reaches the barrier that satisfies value matching and smooth pasting. The barrier is a closed-form function of the coupon, the tax rate, the payout rate and the asset volatility, so firms with identical leverage but different coupons default at different points. The market quotes spreads from the Merton model (default only at maturity at face value); the model's first-passage probabilities to the endogenous barrier are lower for moderately couponed firms, and the mean-variance book buys the names where the Merton quote overstates the default probability most."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_33_leland_endogenous_default_barrier = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

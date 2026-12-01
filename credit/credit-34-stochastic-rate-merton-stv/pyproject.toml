@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-34-stochastic-rate-merton-stv"
+version = "0.1.0"
+description = "Prices default when the firm's floating-rate debt rolls up at a stochastic short rate (Vasicek) instead of a constant one, the Shimko-Tejima-Van Deventer extension of Merton: default occurs if the terminal asset value falls below the face value compounded at the realised short rate, and firms whose asset values react to rate moves (a duration mismatch measured by a rate beta) face extra dispersion of the log-coverage ratio. The mean and variance of the integrated Vasicek rate have closed forms, so the default probability is a one-line normal CDF. The market quotes spreads from a Merton distance to default that assumes one uniform rate sensitivity for all firms; the model, which knows each name's true rate sensitivity, finds the names the market believes to be rate-exposed overcharged and tilts the mean-variance book towards them."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_34_stochastic_rate_merton_stv = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

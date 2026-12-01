@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-42-shot-noise-default-intensity"
+version = "0.1.0"
+description = "Prices ten bonds when default is the first jump of a Cox process whose intensity is a shot-noise process: a long-run level plus the decaying memory of macro-news and idiosyncratic shocks that arrive as Poisson events and die out exponentially. Because the intensity is random, the survival probability is the Laplace transform of the integrated intensity, which has a closed form in terms of a one-dimensional integral, and the stationary shot-noise state is a gamma random variable. By Jensen's inequality the random intensity lowers the one-year default probability below the value implied by the mean intensity, because defaults cluster in time; the market quotes every name at a stale estimate of its long-run mean intensity and ignores this clustering discount, while the model prices the full survival curve and simulates the shot-noise paths. A long-only mean-variance book overweights the names whose quote overstates their default intensity and underweights the shot-sensitive ones; the benchmark is the equal-weighted book on identical shot-noise scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_42_shot_noise_default_intensity = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

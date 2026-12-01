@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-39-convertible-bond-arbitrage-delta-hedge"
+version = "0.1.0"
+description = "Values ten convertible bonds as a risky straight bond plus a conversion-ratio call on the stock (the Merton-Ingersoll decomposition), and runs the classic convertible-arbitrage trade: buy the convertible, short the model delta of the stock, finance at the risk-free rate. The hedged position earns the credit spread on the bond floor net of the stock-borrow fee, plus the gamma-scalping profit that arises because the market prices the embedded option with a stale volatility that is too low for some issuers and too high for others, minus default losses net of the short-stock gain and minus credit-spread and realised-variance noise. A long-only mean-variance book overweights the convertibles whose stale volatility is furthest below the truth; the benchmark is the equal-weighted hedged book on identical stock and default scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_39_convertible_bond_arbitrage_delta_hedge = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
