@@ -150,9 +150,9 @@ mean +/- sd      : 0.57% +/- 0.00%   Sharpe 1.296 +/- 0.034
 | `alpha` / `beta` | Annualised intercept and slope of the strategy's period returns regressed on the benchmark. |
 
 **Headline result: the model strategy earns an annualised yield of
-— with a Sharpe ratio of —, against
-— and — for the benchmark — a
-risk-adjusted uplift of — Sharpe points.**
+0.57% with a Sharpe ratio of 1.30, against
+0.42% and 0.73 for the benchmark — a
+risk-adjusted uplift of +0.57 Sharpe points.**
 
 The robustness block re-runs the model on five independent seeds to show the
 Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps

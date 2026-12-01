@@ -142,9 +142,9 @@ sector_rate_vol   ann yield   ann vol   Sharpe
 | `alpha` / `beta` | Annualised intercept and slope of the strategy's period returns regressed on the benchmark. |
 
 **Headline result: the model strategy earns an annualised yield of
-— with a Sharpe ratio of —, against
-— and — for the benchmark — a
-risk-adjusted uplift of — Sharpe points.**
+1.83% with a Sharpe ratio of 1.56, against
+0.88% and 1.11 for the benchmark — a
+risk-adjusted uplift of +0.45 Sharpe points.**
 
 The robustness block re-runs the model on five independent seeds to show the
 Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps

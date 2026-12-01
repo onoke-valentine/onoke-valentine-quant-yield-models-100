@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-36-eisenberg-noe-interbank-clearing"
+version = "0.1.0"
+description = "Prices a book of bank bonds with the Eisenberg-Noe (2001) clearing mechanism: every bank's external assets are random, its interbank claims are contractual, and the clearing payment vector is the fixed point of p = min(nominal, external assets + relative-liability matrix times p), so a bank defaults when even its inflows cannot cover its obligations and its creditors recover the cleared fraction. Fire-sale shocks to external assets trigger cascades that the stand-alone PD x LGD rule the market uses cannot see. The model's expected loss and loss covariance come from the clearing simulation; the mean-variance book underweights the cascade-exposed banks and is benchmarked against equal weights on the same clearing scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_36_eisenberg_noe_interbank_clearing = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -58,7 +58,7 @@ def load_spec_file(path: Path) -> list[dict]:
 
 
 def load_all_specs() -> list[dict]:
-    files = sorted((HERE / "specs").glob("*.py"))
+    files = sorted(p for p in (HERE / "specs").glob("*.py") if not p.name.startswith("_"))
     specs: list[dict] = []
     for path in files:
         specs.extend(load_spec_file(path))
@@ -287,7 +287,14 @@ def build_repo(spec: dict, run_tests: bool = True, run_sim: bool = True) -> dict
         else:
             record["sim_detail"] = (proc.stdout + "\n" + proc.stderr)[-6000:]
 
+    if not run_tests and not run_sim:
+        # re-render only: keep the previously captured test/simulation evidence
+        stored = load_results().get(record["slug"]) or {}
+        for key in ("tests", "test_output", "test_detail", "simulation", "output", "metrics", "sim_detail"):
+            if key in stored:
+                record[key] = stored[key]
     metrics = record.get("metrics") or {}
+    spec["_metrics"] = metrics
     test_count = len(re.findall(r"^def test_", files["tests/test_model.py"], flags=re.M))
     # README needs the captured benchmark output, so it is rendered last.
     (target / "README.md").write_text(

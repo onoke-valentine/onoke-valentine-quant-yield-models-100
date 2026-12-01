@@ -55,6 +55,18 @@ with $\mu_k = s_k h - \mathrm{EL}_k$ and $\Sigma$ the one-factor covariance of
 $\mathrm{UL}$. The reported RAROC, EL and economic capital appear in the
 benchmark diagnostics.
 
+**How the risk-adjusted yield is computed.**  Let $r_{t,n}$ be the return of
+the model strategy in period $t$ of scenario $n$ and $\bar r_{t,n}$ the return
+of the equal-weighted benchmark on the *same* scenario.  With $h = 1/\text{ppy}$
+and $T$ periods, the annualised yield of a scenario is
+$y_n = \left(\prod_{t=1}^{T}(1+r_{t,n})\right)^{\text{ppy}/T} - 1$ and the
+reported statistics are
+$\bar y = \mathbb{E}[y_n]$, $\sigma = \mathbb{E}[\sqrt{\text{ppy}}\,\mathrm{sd}(r_{\cdot,n})]$,
+$\mathrm{Sharpe} = \bar y/\sigma$, $\mathrm{CVaR}_{95} = \mathbb{E}[y_n \mid y_n \le q_{05}(y)]$
+and $\mathrm{MaxDD} = \mathbb{E}[\min_t (P_t/\max_{s\le t} P_s - 1)]$ with $P_t$ the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+*uplift* is $\mathrm{Sharpe}_{\text{model}} - \mathrm{Sharpe}_{\text{benchmark}}$.
+
 ## Parameters
 
 | Parameter | Default | Description |
@@ -136,9 +148,9 @@ mean +/- sd      : 5.71% +/- 0.04%   Sharpe 0.842 +/- 0.011
 | `alpha` / `beta` | Annualised intercept and slope of the strategy's period returns regressed on the benchmark. |
 
 **Headline result: the model strategy earns an annualised yield of
-— with a Sharpe ratio of —, against
-— and — for the benchmark — a
-risk-adjusted uplift of — Sharpe points.**
+5.71% with a Sharpe ratio of 0.84, against
+2.28% and 0.54 for the benchmark — a
+risk-adjusted uplift of +0.31 Sharpe points.**
 
 The robustness block re-runs the model on five independent seeds to show the
 Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
