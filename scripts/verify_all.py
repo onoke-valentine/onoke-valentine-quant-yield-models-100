@@ -41,7 +41,7 @@ def repositories(family: str | None, only: set[int] | None) -> list[tuple[int, s
         if not base.is_dir():
             continue
         for path in sorted(base.iterdir()):
-            m = re.match(rf"^{fam}-(\d{{2}})-", path.name)
+            m = re.match(rf"^{fam}-(\d{{2,3}})-", path.name)
             if not (path / "tests" / "test_model.py").is_file() or not m:
                 continue
             index = int(m.group(1))
