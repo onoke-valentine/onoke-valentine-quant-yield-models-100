@@ -1,5 +1,8 @@
 /* ── Model pages (docs/models/<slug>/index.html) — light theme ──────── */
 
+/* Light-only design (see style.css): never let a forced-dark browser invert it. */
+:root { color-scheme: only light; }
+
 .model-main { padding: 34px 0 76px; }
 
 .crumbs {
