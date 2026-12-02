@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convertible-Bond Arbitrage with Delta Hedging · Model 39 · Quant Yield Models</title>
+  <meta name="description" content="Values ten convertible bonds as a risky straight bond plus a conversion-ratio call on the stock (the Merton-Ingersoll decomposition), and runs the classic convertible-arbitrage tra…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 39</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 39 of 100 · Credit Derivative Optimization</p>
+          <h1>Convertible-Bond Arbitrage with Delta Hedging</h1>
+          <p class="article-slug">credit-39-convertible-bond-arbitrage-delta-hedge</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 39 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Values ten convertible bonds as a risky straight bond plus a
+conversion-ratio call on the stock (the Merton-Ingersoll decomposition), and
+runs the classic convertible-arbitrage trade: buy the convertible, short the
+model delta of the stock, finance at the risk-free rate. The hedged position
+earns the credit spread on the bond floor net of the stock-borrow fee, plus
+the gamma-scalping profit that arises because the market prices the embedded
+option with a stale volatility that is too low for some issuers and too high
+for others, minus default losses net of the short-stock gain and minus
+credit-spread and realised-variance noise. A long-only mean-variance book
+overweights the convertibles whose stale volatility is furthest below the
+truth; the benchmark is the equal-weighted hedged book on identical stock and
+default scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Decomposition.</strong> Convertible <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> has face <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math></span>, annual coupon <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>k</mi></msub></mrow></math></span>, issuer
+spread <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub></mrow></math></span>, maturity <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> and conversion ratio <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>F</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>S</mi><mn>0</mn></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mtext>premium</mtext><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>.
+With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>F</mi><mo>&#x0002F;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub></mrow></math></span> the conversion price,</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>S</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munder><munder><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><msub><mi>c</mi><mi>k</mi></msub><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>r</mi><mo>&#x0002B;</mo><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mi>i</mi></mrow></msup><mo>&#x0002B;</mo><mi>F</mi><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>r</mi><mo>&#x0002B;</mo><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mi>T</mi></mrow></msup></mrow><mo>&#x23DF;</mo></munder><mrow><mtext>risky&#x000A0;bond&#x000A0;floor&#x000A0;</mtext><msub><mi>B</mi><mi>k</mi></msub></mrow></munder><mo>&#x0002B;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mspace width="0.167em" /><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>S</mi><mo>&#x0002C;</mo><msub><mi>K</mi><mi>k</mi></msub><mo>&#x0002C;</mo><msub><mi>&#x003C3;</mi><mi>k</mi></msub><mo>&#x0002C;</mo><mi>r</mi><mo>&#x0002C;</mo><mi>T</mi><mo>&#x0002C;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>the Black-Scholes call on the stock with volatility <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>k</mi></msub></mrow></math></span> (the equity
+volatility is set equal to the firm's asset volatility of the shared universe)
+and dividend yield <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span>.  Its equity delta and gamma are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x00394;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mi>N</mi><mo stretchy="false">&#x00028;</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x00393;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mi>&#x003D5;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>S</mi><msub><mi>&#x003C3;</mi><mi>k</mi></msub><msqrt><mi>T</mi></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>.</p>
+<p><strong>Market price.</strong> The market runs the same formula with a stale volatility
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003C3;</mi><mi>k</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup><mo>&#x0003D;</mo><msub><mi>m</mi><mi>k</mi></msub><msub><mi>&#x003C3;</mi><mi>k</mi></msub></mrow></math></span> (times a market-wide scale), so <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>P</mi><mi>k</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup><mo>&#x0003D;</mo><msub><mi>V</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>S</mi><mn>0</mn></msub><mi>;</mi><msubsup><mi>&#x003C3;</mi><mi>k</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+and the mispricing is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>k</mi></msub><mo>&#x0002F;</mo><msubsup><mi>P</mi><mi>k</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span>.</p>
+<p><strong>Hedged carry (per unit of convertible value, per year).</strong>
+Credit carry on the bond floor net of the borrow fee on the short stock,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mi>k</mi></msub><msub><mi>B</mi><mi>k</mi></msub><mo>&#x0002F;</mo><msub><mi>V</mi><mi>k</mi></msub><mo>&#x02212;</mo><mi>&#x003B2;</mi><mspace width="0.167em" /><msub><mi>&#x00394;</mi><mi>k</mi></msub><msub><mi>&#x003BA;</mi><mi>k</mi></msub><msub><mi>S</mi><mn>0</mn></msub><mo>&#x0002F;</mo><msub><mi>V</mi><mi>k</mi></msub></mrow></math></span>; gamma scalping at the
+true volatility against the market's,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>&#x00393;</mi><mi>k</mi></msub><msubsup><mi>S</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="false">&#x00028;</mo><msubsup><mi>&#x003C3;</mi><mi>k</mi><mn>2</mn></msubsup><mo>&#x02212;</mo><msubsup><mi>&#x003C3;</mi><mi>k</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi><mspace width="0.167em" /><mn>2</mn></mrow></msubsup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>V</mi><mi>k</mi></msub></mrow></math></span>, with
+realised-variance noise <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>&#x00393;</mi><mi>k</mi></msub><msubsup><mi>S</mi><mn>0</mn><mn>2</mn></msubsup><msubsup><mi>&#x003C3;</mi><mi>k</mi><mn>2</mn></msubsup><msqrt><mrow><mn>2</mn><mi>h</mi></mrow></msqrt><mspace width="0.167em" /><msub><mi>&#x003BE;</mi><mi>k</mi></msub><mo>&#x0002F;</mo><msub><mi>V</mi><mi>k</mi></msub></mrow></math></span>;
+spread noise <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><msub><mi>D</mi><mi>s</mi></msub><mo>max</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C3;</mi><mrow><mi>f</mi><mi>l</mi><mi>o</mi><mi>o</mi><mi>r</mi></mrow></msub><mo>&#x0002C;</mo><msub><mi>&#x003BB;</mi><mi>s</mi></msub><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>B</mi><mi>k</mi></msub><mo>&#x0002F;</mo><msub><mi>V</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><msqrt><mi>h</mi></msqrt><mspace width="0.167em" /><msub><mi>&#x003B7;</mi><mi>k</mi></msub></mrow></math></span>;
+and default (Merton hazard <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub></mrow></math></span> of the shared universe, one-factor
+copula) costing <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02113;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>R</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x003B4;</mi><mspace width="0.167em" /><msub><mi>&#x00394;</mi><mi>k</mi></msub><msub><mi>&#x003BA;</mi><mi>k</mi></msub><msub><mi>S</mi><mn>0</mn></msub><mo>&#x0002F;</mo><msub><mi>V</mi><mi>k</mi></msub></mrow></math></span>, the loss
+of the convertible net of the gain on the short stock.</p>
+<p><strong>Allocation.</strong> Long-only mean-variance on
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>c</mi><mi>k</mi></msub><mo>&#x0002B;</mo><msub><mi>g</mi><mi>k</mi></msub><mo>&#x02212;</mo><mi>P</mi><msub><mi>D</mi><mi>k</mi></msub><msub><mi>&#x02113;</mi><mi>k</mi></msub></mrow></math></span> with the one-factor residual covariance
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi><mspace width="0.167em" /><mi>v</mi><msup><mi>v</mi><mo>&#x022A4;</mo></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">&#x00028;</mo><msup><mi>v</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>v</mi><mi>k</mi></msub></mrow></math></span> the root of the
+variance and spread noise variances, plus the Bernoulli default variance.
+The equal-weighted hedged book is simulated on the same scenarios.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>spreads</code></td>
+<td><code>(11.0, 8.4, 7.5, 5.2, 4.4, 3.1, 2.0, 1.4, 0.9, 0.6)</code></td>
+<td>Annual credit spread of each obligor, in percent (11.0 = 11%).</td>
+</tr>
+<tr>
+<td><code>asset_vols</code></td>
+<td><code>(0.45, 0.38, 0.32, 0.27, 0.25, 0.22, 0.18, 0.15, 0.12, 0.1)</code></td>
+<td>Asset-value volatility of each obligor.</td>
+</tr>
+<tr>
+<td><code>leverage</code></td>
+<td><code>(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)</code></td>
+<td>Debt face value over asset value of each obligor.</td>
+</tr>
+<tr>
+<td><code>asset_drift</code></td>
+<td><code>0.04</code></td>
+<td>Drift of the asset-value process.</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td><code>1.0</code></td>
+<td>Calibration horizon of the structural model, in years.</td>
+</tr>
+<tr>
+<td><code>coupons</code></td>
+<td><code>(5.0, 4.5, 4.0, 4.0, 3.5, 3.5, 3.0, 3.0, 2.5, 2.5)</code></td>
+<td>Annual coupon of every convertible, in percent of face.</td>
+</tr>
+<tr>
+<td><code>conversion_premium</code></td>
+<td><code>(0.25, 0.2, 0.3, 0.15, 0.2, 0.25, 0.1, 0.15, 0.2, 0.1)</code></td>
+<td>Premium of the conversion price over the spot at issuance.</td>
+</tr>
+<tr>
+<td><code>face</code></td>
+<td><code>100.0</code></td>
+<td>Face value redeemed at maturity (per bond).</td>
+</tr>
+<tr>
+<td><code>spot</code></td>
+<td><code>100.0</code></td>
+<td>Stock price today (the convertibles are valued at the spot).</td>
+</tr>
+<tr>
+<td><code>maturity</code></td>
+<td><code>4.0</code></td>
+<td>Remaining maturity of every convertible, in years.</td>
+</tr>
+<tr>
+<td><code>risk_free</code></td>
+<td><code>0.03</code></td>
+<td>Continuously compounded risk-free rate used for financing and discounting.</td>
+</tr>
+<tr>
+<td><code>dividend_yield</code></td>
+<td><code>0.0</code></td>
+<td>Continuous dividend yield of the underlying stock.</td>
+</tr>
+<tr>
+<td><code>market_vol_multiple</code></td>
+<td><code>(0.7, 0.95, 0.75, 1.1, 0.8, 1.05, 0.85, 1.15, 0.9, 1.0)</code></td>
+<td>Ratio of the market's (stale) volatility estimate to the model's for every issuer.</td>
+</tr>
+<tr>
+<td><code>stale_scale</code></td>
+<td><code>1.0</code></td>
+<td>Market-wide multiplier on the stale volatility estimates (1 = the base mispricing pattern).</td>
+</tr>
+<tr>
+<td><code>borrow_fee</code></td>
+<td><code>0.005</code></td>
+<td>Annual stock-borrow fee paid on the short hedge.</td>
+</tr>
+<tr>
+<td><code>recovery</code></td>
+<td><code>0.35</code></td>
+<td>Recovery of the convertible's face value in default.</td>
+</tr>
+<tr>
+<td><code>default_stock_drop</code></td>
+<td><code>0.8</code></td>
+<td>Fraction of its value the stock loses in default (gained on the short hedge).</td>
+</tr>
+<tr>
+<td><code>spread_vol_mult</code></td>
+<td><code>0.25</code></td>
+<td>Volatility of the credit spread as a multiple of its level.</td>
+</tr>
+<tr>
+<td><code>spread_floor_vol</code></td>
+<td><code>0.01</code></td>
+<td>Floor on the credit-spread volatility (absolute).</td>
+</tr>
+<tr>
+<td><code>spread_duration</code></td>
+<td><code>3.0</code></td>
+<td>Spread duration of the bond floor, in years.</td>
+</tr>
+<tr>
+<td><code>hedge_noise_scale</code></td>
+<td><code>1.0</code></td>
+<td>Multiplier of the realised-variance noise of the gamma scalping (1 = continuous hedging).</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.3</code></td>
+<td>One-factor default / asset-return correlation.</td>
+</tr>
+<tr>
+<td><code>default_correlation</code></td>
+<td><code>0.18</code></td>
+<td>Asset correlation of the one-factor copula driving defaults.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>4.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.35</code></td>
+<td>Long-only position cap per convertible.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Convertible-Bond Arbitrage with Delta Hedging  [credit]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +4.57%    +6.41%    0.712    0.983     -2.29%    -10.37%
+benchmark (equal wt)       +1.86%    +3.58%    0.518    0.732     -1.69%     -6.09%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.194   yield +2.71 bps   vol +2.83 bps
+vs benchmark          : alpha +1.90% p.a.   beta 1.451
+model diagnostics     : PD_annual=0.0960065, credit_carry=0.0609989, delta=0.462806, market_price=91.1093, mispricing=0.061386, model_value=96.6106, volgap_alpha=0.0122191
+hit rate (positive yr): 92.2%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.019042, &quot;ann_vol&quot;: 0.064103, &quot;ann_yield&quot;: 0.045662, &quot;benchmark_ann_vol&quot;: 0.03584, &quot;benchmark_ann_yield&quot;: 0.018572, &quot;benchmark_cvar95&quot;: -0.016853, &quot;benchmark_sharpe&quot;: 0.5182, &quot;beta&quot;: 1.4509, &quot;cvar95&quot;: -0.022941, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.9215, &quot;index&quot;: 39, &quot;max_drawdown&quot;: -0.103651, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.7123, &quot;sharpe_uplift&quot;: 0.1941, &quot;slug&quot;: &quot;credit-39-convertible-bond-arbitrage-delta-hedge&quot;, &quot;sortino&quot;: 0.9827, &quot;title&quot;: &quot;Convertible-Bond Arbitrage with Delta Hedging&quot;, &quot;x_PD_annual&quot;: 0.096007, &quot;x_credit_carry&quot;: 0.060999, &quot;x_delta&quot;: 0.462806, &quot;x_market_price&quot;: 91.109257, &quot;x_mispricing&quot;: 0.061386, &quot;x_model_value&quot;: 96.610595, &quot;x_volgap_alpha&quot;: 0.012219}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       4.64%     6.36%    0.729
+    11       4.63%     6.35%    0.729
+    23       4.56%     6.40%    0.713
+    41       4.69%     6.31%    0.743
+    97       4.65%     6.38%    0.729
+mean +/- sd      : 4.64% +/- 0.05%   Sharpe 0.729 +/- 0.011
+
+[sensitivity] stale_scale sweep (n_paths=4000)
+   stale_scale   ann yield   ann vol   Sharpe
+          0.85       5.10%     6.43%    0.793
+             1       4.64%     6.36%    0.729
+          1.15       4.15%     6.40%    0.649
+           1.3       3.57%     6.40%    0.559
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+4.57% with a Sharpe ratio of 0.71, against
+1.86% and 0.52 for the benchmark — a
+risk-adjusted uplift of +0.19 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>stale_scale</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>12</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The decomposition ignores the issuer's soft-call and the
+holder's put, and values the bond floor at the issuer's spread while the
+option is valued at the risk-free rate, so the floor-plus-call upper bound is
+only exact away from deep conversion. The market's volatility estimate is
+assumed to stay stale over the horizon, which is what makes the gamma-scalping
+profit a persistent premium rather than a one-off convergence trade.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-39-convertible-bond-arbitrage-delta-hedge/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+4.57%</dd></div><div class='sm'><dt>ann vol</dt><dd>6.41%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.71</dd></div><div class='sm'><dt>Sortino</dt><dd>0.98</dd></div><div class='sm'><dt>CVaR95</dt><dd>-2.29%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-10.37%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.19</dd></div><div class='sm'><dt>hit rate</dt><dd>92.2%</dd></div><div class='sm'><dt>alpha</dt><dd>+1.90%</dd></div><div class='sm'><dt>beta</dt><dd>1.45</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-39-convertible-bond-arbitrage-delta-hedge" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-38-competing-risks-default-prepayment-loans/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Competing-Risks Default and Prepayment Loan Book</span></a>
+          <a class='side-navlink' href='../credit-40-frye-jacobs-systematic-lgd/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Frye-Jacobs Systematic Loss-Given-Default Book</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

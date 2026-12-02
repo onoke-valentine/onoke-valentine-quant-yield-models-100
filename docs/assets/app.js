@@ -31,6 +31,7 @@
   }
   function num(v, d) { return (v == null || isNaN(v)) ? "—" : Number(v).toFixed(d == null ? 2 : d); }
   function srcUrl(m) { return repo.url + "/tree/main/" + m.dir; }
+  function pageUrl(m) { return "models/" + m.slug + "/index.html"; }
   function sharpeClass(s) { return s >= 1 ? "good" : s >= 0.5 ? "mid" : "low"; }
   function modeOf(key) {
     var counts = {}, best = null, bestN = 0;
@@ -93,7 +94,8 @@
     var verify = [
       "python generator/build.py --all     # rebuild all repositories from specs",
       "python scripts/verify_all.py        # re-run every test-suite + simulation",
-      "python scripts/build_site_data.py   # refresh docs/data.js for this site"
+      "python scripts/build_site_data.py   # refresh docs/data.js for this site",
+      "python scripts/build_model_pages.py # re-render the per-model pages (needs markdown + latex2mathml)"
     ].join("\n");
     document.getElementById("qsRun").textContent = run;
     document.getElementById("qsVerify").textContent = verify;
@@ -439,7 +441,8 @@
       var tag = m.family === "credit" ? "credit" : m.family;
       return "<tr tabindex='0' data-slug='" + esc(m.slug) + "'>" +
         "<td class='col-idx'><span class='idx'>" + String(m.index).padStart(2, "0") + "</span></td>" +
-        "<td class='col-model'><div class='cell-model'><span class='cell-title'>" + esc(m.title) +
+        "<td class='col-model'><div class='cell-model'><span class='cell-title'>" +
+          "<a class='cell-link' href='" + esc(pageUrl(m)) + "'>" + esc(m.title) + "</a>" +
           "<span class='cell-tag'>" + esc(tag) + "</span></span>" +
           "<span class='cell-slug'>" + esc(m.slug) + "</span></div></td>" +
         "<td class='num'>" + spct(m.yield) + "</td>" +
@@ -528,6 +531,7 @@
     var output = (m.output || "").split("\n").filter(function (l) { return l.indexOf("BENCHMARK_JSON") === -1; }).join("\n");
     document.getElementById("modalOutput").textContent = output.trim();
     document.getElementById("modalSource").href = srcUrl(m);
+    document.getElementById("modalPage").href = pageUrl(m);
     document.getElementById("modalNote").textContent =
       (m.nPaths ? Number(m.nPaths).toLocaleString("en-US") + " scenarios" : "") +
       (m.nPeriods ? " · " + m.nPeriods + " periods" : "") + " · benchmark: equal-weight naive book";

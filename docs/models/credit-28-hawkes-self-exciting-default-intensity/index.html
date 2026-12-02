@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-Exciting Default Intensity (Hawkes) and Contagion-Aware Allocation · Model 28 · Quant Yield Models</title>
+  <meta name="description" content="Models default contagion with a multivariate Hawkes process: every default permanently raises the baseline intensity of the defaulting name and of its sector peers, with an exponen…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 28</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 28 of 100 · Credit Derivative Optimization</p>
+          <h1>Self-Exciting Default Intensity (Hawkes) and Contagion-Aware Allocation</h1>
+          <p class="article-slug">credit-28-hawkes-self-exciting-default-intensity</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 28 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Models default contagion with a multivariate Hawkes process: every default
+permanently raises the baseline intensity of the defaulting name and of its
+sector peers, with an exponential decay. The stationary intensity is the
+linear system (I − Α)⁻¹μ, the quoted spreads are set on it and the model sells
+protection on the names whose spread most exceeds their stationary expected
+loss per unit of clustered-loss volatility.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Hawkes intensity.</strong> The default intensity of name <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> is</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0002B;</mo><msub><mo>&#x02211;</mo><mrow><mi>j</mi></mrow></msub><msubsup><mo>&#x0222B;</mo><mrow><mn>0</mn></mrow><mrow><mi>t</mi></mrow></msubsup><msub><mi>&#x003B1;</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mspace width="0.167em" /><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo></mrow></msup><mspace width="0.167em" /><mi>d</mi><msub><mi>N</mi><mi>j</mi></msub><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003B1;</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><msup><mi>&#x003B1;</mi><mrow><mtext>self</mtext></mrow></msup></mtd><mtd columnalign="left"><mi>k</mi><mo>&#x0003D;</mo><mi>j</mi></mtd></mtr><mtr><mtd columnalign="left"><msup><mi>&#x003B1;</mi><mrow><mtext>cross</mtext></mrow></msup></mtd><mtd columnalign="left"><mtext>same&#x000A0;sector</mtext><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>k</mi><mo>&#x02260;</mo><mi>j</mi></mtd></mtr><mtr><mtd columnalign="left"><mn>0</mn></mtd><mtd columnalign="left"><mtext>otherwise,</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>so a default of name <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></span> adds <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B1;</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></mrow></math></span> to the intensity of name <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span>, decaying at rate <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math></span>.
+Over a sub-step <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi></mrow></math></span> the intensity is updated exactly in distribution-free form as</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x0002B;</mo><mi>&#x00394;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003BC;</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi><mi>&#x00394;</mi></mrow></msup><mo>&#x0002B;</mo><msub><mi>c</mi><mi>&#x00394;</mi></msub><mspace width="0.167em" /><mi>&#x003B1;</mi><mspace width="0.167em" /><mi>&#x00394;</mi><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x0002B;</mo><mi>&#x00394;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x00394;</mi><msub><mi>N</mi><mi>k</mi></msub><mi>&#x0007E;</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi></mrow><mo minsize="1.2em" maxsize="1.2em">(</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mi>&#x00394;</mi></mrow></msup><mo minsize="1.2em" maxsize="1.2em">)</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>where the jump is rescaled by <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>&#x00394;</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi><mi>&#x00394;</mi></mrow></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003B2;</mi><mi>&#x00394;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>: an event at the
+start of a sub-step adds <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>&#x00394;</mi></msub><mi>&#x003B1;</mi><mspace width="0.167em" /><mi>&#x00394;</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi><mi>&#x00394;</mi></mrow></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003B1;</mi><mo>&#x0002F;</mo><mi>&#x003B2;</mi></mrow></math></span> of
+intensity-time over the remaining grid, so the discrete scheme has exactly the
+continuous-time stationary intensity <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo>&#x0002F;</mo><mi>&#x003B2;</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>&#x003BC;</mi></mrow></math></span> instead of inflating it.</p>
+<p><strong>Stationary intensity.</strong> Taking expectations, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>&#x003BB;</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>&#x003BC;</mi><mo>&#x0002B;</mo><mi>&#x00041;</mi><mspace width="0.167em" /><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>&#x003BB;</mi><mo stretchy="false">]</mo></mrow></math></span>
+with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x00041;</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>&#x003B1;</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>&#x0002F;</mo><mi>&#x003B2;</mi></mrow></math></span>, hence</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>&#x003BB;</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x02212;</mo><mi>&#x00041;</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>&#x003BC;</mi><mo>&#x0002C;</mo><mspace width="2em" /><mtext>stable&#x000A0;iff&#x000A0;</mtext><mi>&#x003C1;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x00041;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003C;</mo><mn>1</mn><mo>&#x0002C;</mo></mrow></math></div>
+<p><span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x00041;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> the spectral radius (the branching ratio). Clustering makes
+the loss distribution over-dispersed: for the same mean its variance exceeds
+that of the Poisson model obtained with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>.</p>
+<p><strong>Allocation.</strong> The quoted spread <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub></mrow></math></span> compensates the stationary expected loss
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><msub><mover><mi>&#x003BB;</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>k</mi></msub></mrow></math></span> with a name-specific multiple, so <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>k</mi></msub><mo>&#x02212;</mo><mi>&#x003B4;</mi><msub><mover><mi>&#x003BB;</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mi>h</mi></mrow></math></span>;
+the covariance comes from a fixed-seed simulation of the Hawkes losses and the
+book is allocated by long-only mean-variance. The benchmark simulation uses the
+same intensity paths.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>baseline_intensity</code></td>
+<td><code>(0.02894, 0.05781, 0.0145, 0.10594, 0.01894, 0.14406, 0.04781, 0.0045)</code></td>
+<td>Exogenous (background) default intensity of every name, per year.</td>
+</tr>
+<tr>
+<td><code>excitation_self</code></td>
+<td><code>0.6</code></td>
+<td>Intensity added by a name's own default (self-excitation), per year.</td>
+</tr>
+<tr>
+<td><code>excitation_cross</code></td>
+<td><code>0.3</code></td>
+<td>Intensity added by a default of another name in the same sector, per year.</td>
+</tr>
+<tr>
+<td><code>excitation_decay</code></td>
+<td><code>8.0</code></td>
+<td>Exponential decay rate of the excitation, per year.</td>
+</tr>
+<tr>
+<td><code>sector_of_name</code></td>
+<td><code>(0, 0, 0, 0, 1, 1, 1, 1)</code></td>
+<td>Sector index of every name (cross-excitation acts within a sector).</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.45</code></td>
+<td>Loss given default.</td>
+</tr>
+<tr>
+<td><code>quoted_spreads</code></td>
+<td><code>(4.06, 2.305, 2.8, 3.34, 2.935, 3.7, 5.5, 0.64)</code></td>
+<td>Quoted CDS spread of every name, in percent.</td>
+</tr>
+<tr>
+<td><code>substeps</code></td>
+<td><code>4</code></td>
+<td>Simulation sub-steps per period (Ogata thinning is approximated by an Euler grid).</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.01</code></td>
+<td>Annual volatility of the mark-to-market noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>5.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.35</code></td>
+<td>Long-only position cap per name.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Self-Exciting Default Intensity (Hawkes) and Contagion-Aware Allocation  [credit]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +2.09%    +3.72%    0.560    0.647     -4.92%     -7.68%
+benchmark (equal wt)       +0.20%    +3.94%    0.050    0.054     -5.61%     -9.90%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.510   yield +1.89 bps   vol -0.21 bps
+vs benchmark          : alpha +1.99% p.a.   beta 0.652
+model diagnostics     : branching_ratio=0.1875, expected_loss_weighted=0.0180965, simulated_intensity_weighted=0.0398823, stationary_intensity_weighted=0.0402145
+hit rate (positive yr): 82.6%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.019893, &quot;ann_vol&quot;: 0.037223, &quot;ann_yield&quot;: 0.020857, &quot;benchmark_ann_vol&quot;: 0.039356, &quot;benchmark_ann_yield&quot;: 0.001961, &quot;benchmark_cvar95&quot;: -0.056146, &quot;benchmark_sharpe&quot;: 0.0498, &quot;beta&quot;: 0.6524, &quot;cvar95&quot;: -0.049184, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.8256, &quot;index&quot;: 28, &quot;max_drawdown&quot;: -0.076786, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.5603, &quot;sharpe_uplift&quot;: 0.5105, &quot;slug&quot;: &quot;credit-28-hawkes-self-exciting-default-intensity&quot;, &quot;sortino&quot;: 0.6471, &quot;title&quot;: &quot;Self-Exciting Default Intensity (Hawkes) and Contagion-Aware Allocation&quot;, &quot;x_branching_ratio&quot;: 0.1875, &quot;x_expected_loss_weighted&quot;: 0.018097, &quot;x_simulated_intensity_weighted&quot;: 0.039882, &quot;x_stationary_intensity_weighted&quot;: 0.040214}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       2.06%     3.77%    0.547
+    11       2.00%     3.82%    0.525
+    23       2.11%     3.69%    0.573
+    41       2.14%     3.66%    0.585
+    97       2.07%     3.79%    0.546
+mean +/- sd      : 2.08% +/- 0.05%   Sharpe 0.555 +/- 0.024
+
+[sensitivity] excitation_cross sweep (n_paths=4000)
+excitation_cross   ann yield   ann vol   Sharpe
+             0       2.48%     3.29%    0.752
+           0.3       2.06%     3.77%    0.547
+           0.6       1.58%     4.31%    0.365
+             1       0.63%     5.15%    0.122
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+2.09% with a Sharpe ratio of 0.56, against
+0.20% and 0.05 for the benchmark — a
+risk-adjusted uplift of +0.51 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>excitation_cross</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>Ogata's thinning is approximated by a four-sub-step Euler grid per
+month; the branching ratio of the calibrated excitation keeps the process far from
+instability. Defaults are treated as renewing events of a
+rolling book, so a name can be hit more than once.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-28-hawkes-self-exciting-default-intensity/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+2.09%</dd></div><div class='sm'><dt>ann vol</dt><dd>3.72%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.56</dd></div><div class='sm'><dt>Sortino</dt><dd>0.65</dd></div><div class='sm'><dt>CVaR95</dt><dd>-4.92%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-7.68%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.51</dd></div><div class='sm'><dt>hit rate</dt><dd>82.6%</dd></div><div class='sm'><dt>alpha</dt><dd>+1.99%</dd></div><div class='sm'><dt>beta</dt><dd>0.65</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-28-hawkes-self-exciting-default-intensity" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-27-cir-intensity-cds-curve-relative-value/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Cox–Ingersoll–Ross Intensity Curves and CDS Relative Value</span></a>
+          <a class='side-navlink' href='../credit-29-markov-regime-switching-credit-spreads/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Markov Regime-Switching Default Probabilities</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

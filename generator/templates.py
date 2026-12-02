@@ -808,8 +808,10 @@ Each repository contains exactly the same seven artefacts:
 | `LICENSE` | MIT. |
 
 **Live catalogue:** <https://onoke-valentine.github.io/onoke-valentine-quant-yield-models-100/>
-— an interactive GitHub Pages site with sortable benchmark tables, risk/reward
-charts and per-model captured output (served from `docs/`).
+— an interactive GitHub Pages site: sortable benchmark tables, risk/reward
+charts, per-model captured output, and a **published documentation page for
+every model** (its README rendered with the mathematical formulation as native
+MathML). Served from `docs/`.
 
 Start with **[CATALOG.md](CATALOG.md)** — it lists all 100 models with their
 benchmark yield, volatility, Sharpe ratio, 95% CVaR and test status.
@@ -820,8 +822,8 @@ benchmark yield, volatility, Sharpe ratio, 95% CVaR and test status.
 credit/        50 repositories: credit-01-merton-distance-to-default ... credit-50-...
 portfolio/     50 repositories: portfolio-51-markowitz-mean-variance ... portfolio-100-...
 generator/     spec registry + templates + builder that produces the 100 repositories
-scripts/       verify_all.py (re-runs every test-suite), publish_to_github.py, build_site_data.py
-docs/          GitHub Pages site (plain HTML/CSS/JS, data from scripts/build_site_data.py)
+scripts/       verify_all.py (re-runs every test-suite), publish_to_github.py, build_site_data.py, build_model_pages.py
+docs/          GitHub Pages site (plain HTML/CSS/JS + per-model pages rendered from each README)
 CATALOG.md     master catalogue with benchmark yields for all 100 models
 ```
 
@@ -841,6 +843,7 @@ pytest -q                    # runs the test-suite
 python generator/build.py --all                 # rebuild all 100 repositories from their specs
 python generator/build.py --catalog             # rewrite CATALOG.md from the stored benchmark results
 python scripts/build_site_data.py               # refresh docs/data.js for the GitHub Pages site
+python scripts/build_model_pages.py               # re-render docs/models/<slug>/ pages from each README (pip install markdown latex2mathml)
 python scripts/verify_all.py                   # re-run every test-suite (add --sim to re-run simulations)
 python scripts/publish_to_github.py --dry-run  # preview the GitHub publishing plan
 python scripts/publish_to_github.py            # publish each repository as its own public repo

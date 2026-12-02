@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unilateral CVA Counterparty Portfolio · Model 16 · Quant Yield Models</title>
+  <meta name="description" content="Sizes a portfolio of derivative contracts across counterparties after charging each one its unilateral credit valuation adjustment. The expected exposure profile of every contract …">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 16</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 16 of 100 · Credit Derivative Optimization</p>
+          <h1>Unilateral CVA Counterparty Portfolio</h1>
+          <p class="article-slug">credit-16-unilateral-cva-counterparty-portfolio</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 16 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Sizes a portfolio of derivative contracts across counterparties after
+charging each one its unilateral credit valuation adjustment. The expected
+exposure profile of every contract is integrated against the counterparty's
+default probability to give a CVA per unit of notional, and notional is then
+allocated where the fee income net of CVA is best per unit of counterparty
+risk.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Counterparty credit valuation adjustment.</strong> With expected exposure
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>, loss given default <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span> and survival probability <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> the
+unilateral CVA of counterparty <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> is the discounted expected loss,</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">A</mi></mrow><mi>k</mi></msub><mo>&#x0003D;</mo><mi>&#x003B4;</mi><msubsup><mo>&#x0222B;</mo><mn>0</mn><mi>T</mi></msubsup><mi>E</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>d</mi><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.278em" /><mo>&#x02248;</mo><mspace width="0.278em" /><mi>&#x003B4;</mi><msubsup><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mi>E</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">[</mo><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>t</mi><mrow><mi>j</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">]</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>where <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>t</mi></mrow></msup></mrow></math></span> and the intensity is implied by the
+counterparty's CDS spread <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub></mrow></math></span> through the recovery-of-par relation
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>&#x003C4;</mi></mrow></mfrac></mstyle><mi>ln</mi><mo minsize="1.2em" maxsize="1.2em">[</mo><mo stretchy="false">&#x00028;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>s</mi><mi>k</mi></msub><mi>&#x003C4;</mi></mrow></msup><mo>&#x02212;</mo><mi>&#x003B4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003B4;</mi><mo minsize="1.2em" maxsize="1.2em">]</mo></mrow></math></span> ... for
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span> the loss given default, i.e. <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>s</mi><mi>k</mi></msub><mi>&#x003C4;</mi></mrow></msup><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x003B4;</mi><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>&#x003C4;</mi></mrow></msup></mrow></math></span>.</p>
+<p><strong>Exposure profile.</strong> For a forward-like contract the expected exposure grows
+with the square root of time, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x003C3;</mi><mi>k</mi></msub><msqrt><mi>t</mi></msqrt></mrow></math></span>, with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>k</mi></msub></mrow></math></span> the
+annual volatility of the underlying.</p>
+<p><strong>Defaultable yield.</strong> A contract earning a fee <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>k</mi></msub></mrow></math></span> per year pays it only until
+the counterparty defaults, so its expected fee income is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>k</mi></msub><msub><mi>D</mi><mi>k</mi></msub></mrow></math></span> with the
+expected survival fraction</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo>&#x0002C;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow><mrow><mi>T</mi></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>T</mi></mrow></msup></mrow><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>T</mi></mrow></mfrac><mo>&#x0002C;</mo></mrow></math></div>
+<p>and its CVA-adjusted net yield is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>k</mi></msub><msub><mi>D</mi><mi>k</mi></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">A</mi></mrow><mi>k</mi></msub><mo>&#x0002F;</mo><mi>T</mi></mrow></math></span>. The book is
+allocated by long-only mean-variance on <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>k</mi></msub><msub><mi>D</mi><mi>k</mi></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">A</mi></mrow><mi>k</mi></msub><mo>&#x0002F;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><mi>h</mi></mrow></math></span>
+with the one-factor counterparty default covariance
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A3;</mi><mo>&#x0003D;</mo><mi>&#x003C1;</mi><mspace width="0.167em" /><mi mathvariant="bold">s</mi><msup><mi mathvariant="bold">s</mi><mo>&#x022A4;</mo></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi><mo stretchy="false">&#x00029;</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">&#x00028;</mo><msup><mi mathvariant="bold">s</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>&#x003B4;</mi><mspace width="0.167em" /><mi>E</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><msqrt><mrow><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>k</mi></msub></mrow></msqrt></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>T</mi></mrow></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>T</mi></mrow></math></span> the
+average default probability per period.</p>
+<p><strong>Simulation.</strong> Default times are drawn once per scenario from the one-factor
+Gaussian copula, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><msqrt><mi>&#x003C1;</mi></msqrt><mspace width="0.167em" /><mi>y</mi><mo>&#x0002B;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt><mspace width="0.167em" /><msub><mi>&#x003F5;</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>u</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub></mrow></math></span>; a contract earns its fee while alive and loses
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mspace width="0.167em" /><mi>E</mi><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span> when it defaults, so the expected simulated loss equals
+the CVA charge.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td><code>1.0</code></td>
+<td>Maturity of the counterparty contracts, in years; the expected exposure is integrated over this horizon.</td>
+</tr>
+<tr>
+<td><code>counterparty_spreads</code></td>
+<td><code>(3.2, 1.45, 6.8, 2.1, 9.4, 0.95, 4.6, 1.8)</code></td>
+<td>CDS spread of each counterparty, in percent.</td>
+</tr>
+<tr>
+<td><code>exposure_vols</code></td>
+<td><code>(0.18, 0.11, 0.25, 0.15, 0.32, 0.07, 0.21, 0.13)</code></td>
+<td>Annual volatility of the derivative exposure of each counterparty.</td>
+</tr>
+<tr>
+<td><code>contract_yields</code></td>
+<td><code>(1.85, 1.05, 3.4, 1.4, 4.1, 0.7, 2.3, 1.2)</code></td>
+<td>Annual fee/carry earned on each counterparty's contract, in percent.</td>
+</tr>
+<tr>
+<td><code>cva_lgd</code></td>
+<td><code>0.6</code></td>
+<td>Loss given default of the bank on counterparty exposure.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.2</code></td>
+<td>One-factor correlation of counterparty defaults.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.01</code></td>
+<td>Annual volatility of residual mark-to-market noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>10.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.3</code></td>
+<td>Long-only position cap per counterparty.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Unilateral CVA Counterparty Portfolio  [credit]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +0.75%    +1.25%    0.598    0.862     -0.82%     -2.13%
+benchmark (equal wt)       +0.64%    +1.88%    0.339    0.407     -1.41%     -4.04%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.259   yield +0.11 bps   vol -0.63 bps
+vs benchmark          : alpha +0.51% p.a.   beta 0.376
+model diagnostics     : CVA_weighted=0.0141526, fee_weighted=0.0110695, net_yield_weighted=0.00745823
+hit rate (positive yr): 86.5%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.005057, &quot;ann_vol&quot;: 0.012482, &quot;ann_yield&quot;: 0.007463, &quot;benchmark_ann_vol&quot;: 0.01883, &quot;benchmark_ann_yield&quot;: 0.006378, &quot;benchmark_cvar95&quot;: -0.014096, &quot;benchmark_sharpe&quot;: 0.3387, &quot;beta&quot;: 0.3758, &quot;cvar95&quot;: -0.008222, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.865, &quot;index&quot;: 16, &quot;max_drawdown&quot;: -0.021295, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.5979, &quot;sharpe_uplift&quot;: 0.2592, &quot;slug&quot;: &quot;credit-16-unilateral-cva-counterparty-portfolio&quot;, &quot;sortino&quot;: 0.8621, &quot;title&quot;: &quot;Unilateral CVA Counterparty Portfolio&quot;, &quot;x_CVA_weighted&quot;: 0.014153, &quot;x_fee_weighted&quot;: 0.011069, &quot;x_net_yield_weighted&quot;: 0.007458}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       0.75%     1.25%    0.600
+    11       0.74%     1.24%    0.593
+    23       0.72%     1.26%    0.576
+    41       0.73%     1.25%    0.581
+    97       0.75%     1.24%    0.606
+mean +/- sd      : 0.74% +/- 0.01%   Sharpe 0.591 +/- 0.013
+
+[sensitivity] cva_lgd sweep (n_paths=4000)
+       cva_lgd   ann yield   ann vol   Sharpe
+           0.3       0.74%     1.22%    0.611
+           0.6       0.75%     1.25%    0.600
+           0.9       0.75%     1.29%    0.577
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+0.75% with a Sharpe ratio of 0.60, against
+0.64% and 0.34 for the benchmark — a
+risk-adjusted uplift of +0.26 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>cva_lgd</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The model is deliberately self-contained: parameters are calibrated to
+plausible but illustrative values, and the benchmark is an equal-weighted
+naive book simulated on exactly the same scenarios, so differences are
+attributable to the model rather than to the scenario draw. Natural
+extensions are: calibrating the parameters to market data, adding
+transaction costs and liquidity haircuts, and re-running the sensitivity
+sweep in <code>run_simulation.py</code> over the region your book actually occupies.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-16-unilateral-cva-counterparty-portfolio/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+0.75%</dd></div><div class='sm'><dt>ann vol</dt><dd>1.25%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.60</dd></div><div class='sm'><dt>Sortino</dt><dd>0.86</dd></div><div class='sm'><dt>CVaR95</dt><dd>-0.82%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-2.13%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.26</dd></div><div class='sm'><dt>hit rate</dt><dd>86.5%</dd></div><div class='sm'><dt>alpha</dt><dd>+0.51%</dd></div><div class='sm'><dt>beta</dt><dd>0.38</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-16-unilateral-cva-counterparty-portfolio" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-15-cds-curve-bootstrapping-flattener/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>CDS Curve Bootstrapping and Flattener Trade</span></a>
+          <a class='side-navlink' href='../credit-17-bilateral-cva-dva/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Bilateral CVA / DVA Counterparty Portfolio</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

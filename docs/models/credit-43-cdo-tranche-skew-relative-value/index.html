@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CDO Tranche-Skew Relative Value · Model 43 · Quant Yield Models</title>
+  <meta name="description" content="Prices the four standard tranches (0-3, 3-6, 6-9 and 9-15%) of a five-year collateralised debt obligation on an investment-grade ten-name universe with a one-factor Student-t copul…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 43</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 43 of 100 · Credit Derivative Optimization</p>
+          <h1>CDO Tranche-Skew Relative Value</h1>
+          <p class="article-slug">credit-43-cdo-tranche-skew-relative-value</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 43 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Prices the four standard tranches (0-3, 3-6, 6-9 and 9-15%) of a
+five-year collateralised debt obligation on an investment-grade ten-name
+universe with a one-factor Student-t copula, computing the loss
+distribution of every tranche exactly by enumerating the default subsets of
+the pool under a quadrature over the common factor and the chi-square
+mixing variable. The market quotes the same pool with the Gaussian copula
+at the same asset correlation plus a premium that is large in the equity
+tranche and small in the senior one; the base correlation implied by each
+quote through the large-pool Vasicek formula is the market's skew, and
+inverting the same formula on the model's fair spreads gives the skew the
+model believes in. Heavy default clustering makes equity protection
+cheaper and senior protection dearer than the Gaussian market thinks, so
+a mean-variance book sells protection on the tranches whose quotes exceed
+the model's expected loss the most per unit of risk and buys the senior
+tranche, whose quote is below its expected loss, as the tail hedge; the
+benchmark is an equal-weighted position in the four tranches on identical
+default scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>The pool.</strong> Ten investment-grade obligors with Merton hazard rates <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub></mrow></math></span>,
+exposures <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>w</mi><mi>k</mi></msub></mrow></math></span> and loss given default <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span>. Under the one-factor t-copula
+with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi></mrow></math></span> degrees of freedom and asset correlation <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msqrt><mi>&#x003C1;</mi></msqrt><msub><mi>Z</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt><msub><mi>Z</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msqrt><mrow><mi>W</mi><mo>&#x0002F;</mo><mi>&#x003BD;</mi></mrow></msqrt></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi><mi>&#x0007E;</mi><msubsup><mi>&#x003C7;</mi><mi>&#x003BD;</mi><mn>2</mn></msubsup></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>t</mi><mi>&#x003BD;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>X</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub></mrow></math></span>, so that <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo>&#x0003E;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>t</mi></mrow></msup></mrow></math></span>
+marginally; the Gaussian copula is the limit <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><mo>&#x02192;</mo><mo>&#x0221E;</mo></mrow></math></span>.</p>
+<p><strong>Exact tranche pricing.</strong> Given the factor <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0003D;</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow></math></span> and the mixing variable
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x0003D;</mo><mi>W</mi></mrow></math></span>, defaults are independent with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo>&#x0002C;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003A6;</mi><mo minsize="1.2em" maxsize="1.2em">(</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>t</mi><mi>&#x003BD;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>t</mi></mrow></msup><mo stretchy="false">&#x00029;</mo><msqrt><mrow><mi>w</mi><mo>&#x0002F;</mo><mi>&#x003BD;</mi></mrow></msqrt><mo>&#x02212;</mo><msqrt><mi>&#x003C1;</mi></msqrt><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt><mo minsize="1.2em" maxsize="1.2em">)</mo></mrow></math></span>,
+and with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mrow><mn>10</mn></mrow></msup></mrow></math></span> default subsets <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span> the expected tranche loss is the finite sum
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>L</mi><mrow><mo stretchy="false">[</mo><mi>a</mi><mo>&#x0002C;</mo><mi>d</mi><mo stretchy="false">]</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>D</mi></msub><msub><mo>&#x0220F;</mo><mi>k</mi></msub><msubsup><mi>p</mi><mi>k</mi><mrow><msub><mi>D</mi><mi>k</mi></msub></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>p</mi><mi>k</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>1</mn><mo>&#x02212;</mo><msub><mi>D</mi><mi>k</mi></msub></mrow></msup><mspace width="0.167em" /><mo minsize="1.2em" maxsize="1.2em">[</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><msub><mi>L</mi><mi>D</mi></msub><mo>&#x0002C;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><msub><mi>L</mi><mi>D</mi></msub><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">]</mo></mrow></math></span>,
+integrated over <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math></span> (Gauss-Hermite) and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi></mrow></math></span> (generalised Gauss-Laguerre). The fair
+spread of tranche <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></span> is the ratio of the discounted expected default leg to the
+discounted expected premium leg on the quarterly grid, both per unit of tranche
+notional.</p>
+<p><strong>Market quotes and the base-correlation lens.</strong> The market prices the same
+pool with the Gaussian copula (the <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><mo>&#x02192;</mo><mo>&#x0221E;</mo></mrow></math></span> limit of the same pricer) at
+the same <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi></mrow></math></span> and adds a risk premium that is largest for the equity and
+smallest for the senior tranche, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>s</mi><mi>j</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>&#x003C0;</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msubsup><mi>s</mi><mi>j</mi><mrow><mi>g</mi><mi>a</mi><mi>u</mi><mi>s</mi><mi>s</mi></mrow></msubsup></mrow></math></span> with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>2.0</mn><mo>&#x0002C;</mo><mn>1.0</mn><mo>&#x0002C;</mo><mn>0.5</mn><mo>&#x0002C;</mo><mn>0.25</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>. The base correlation of a tranche is the
+flat correlation that reprices its spread under the Gaussian large-pool Vasicek
+formula
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>j</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo minsize="1.2em" maxsize="1.2em">[</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003B4;</mi><mspace width="0.167em" /><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msup><mi>&#x003A6;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x00028;</mo><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msqrt><mrow><mi>&#x003C1;</mi></mrow></msqrt><mi>z</mi></mrow><mrow><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt></mrow></mfrac></mstyle><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><msub><mi>d</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><mo>&#x000B7;</mo><mo>&#x0002C;</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">]</mo></mrow></math></span>
+with the average default probability <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>; inverting it tranche by
+tranche turns any set of spreads into a skew. The market's quotes and the
+model's fair spreads imply different skews (for the mezzanine tranches the
+inversion is not unique because their spread is hump-shaped in <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi></mrow></math></span>).</p>
+<p><strong>Allocation.</strong> Mean-variance across the four tranches with weights that sum
+to one and are bounded by <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x000B1;</mi><msub><mi>w</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow></math></span>: a positive weight sells protection
+on the tranche (earning <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>s</mi><mi>j</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup></mrow></math></span> against the model's expected loss), a
+negative weight buys it as a hedge. The tranche return moments are estimated
+by the model's own t-copula simulation; the horizon is five years and the
+pool is an investment-grade slice of the shared universe so that the
+standard tranching is meaningful. The benchmark is equal-weighted across
+tranches.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>4</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>20</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>asset_vols</code></td>
+<td><code>(0.3, 0.28, 0.26, 0.24, 0.22, 0.2, 0.18, 0.16, 0.14, 0.12)</code></td>
+<td>Asset-value volatility of each obligor.</td>
+</tr>
+<tr>
+<td><code>leverage</code></td>
+<td><code>(0.37, 0.42, 0.48, 0.52, 0.58, 0.63, 0.68, 0.73, 0.78, 0.83)</code></td>
+<td>Debt face value over asset value of each obligor.</td>
+</tr>
+<tr>
+<td><code>asset_drift</code></td>
+<td><code>0.04</code></td>
+<td>Drift of the asset-value process.</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td><code>1.0</code></td>
+<td>Calibration horizon of the structural model, in years.</td>
+</tr>
+<tr>
+<td><code>exposure</code></td>
+<td><code>(0.14, 0.13, 0.12, 0.11, 0.1, 0.1, 0.09, 0.08, 0.07, 0.06)</code></td>
+<td>Share of the collateral pool held in every obligor.</td>
+</tr>
+<tr>
+<td><code>attach</code></td>
+<td><code>(0.0, 0.03, 0.06, 0.09)</code></td>
+<td>Attachment point of every tranche, as a fraction of the pool notional.</td>
+</tr>
+<tr>
+<td><code>detach</code></td>
+<td><code>(0.03, 0.06, 0.09, 0.15)</code></td>
+<td>Detachment point of every tranche, as a fraction of the pool notional.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.3</code></td>
+<td>One-factor default / asset-return correlation.</td>
+</tr>
+<tr>
+<td><code>nu</code></td>
+<td><code>5.0</code></td>
+<td>Degrees of freedom of the one-factor t-copula; lower means heavier default clustering.</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.45</code></td>
+<td>Loss given default.</td>
+</tr>
+<tr>
+<td><code>risk_premium</code></td>
+<td><code>(2.0, 1.0, 0.5, 0.25)</code></td>
+<td>Risk premium the market adds to its Gaussian-copula fair spread of each tranche (equity to senior).</td>
+</tr>
+<tr>
+<td><code>risk_free</code></td>
+<td><code>0.03</code></td>
+<td>Continuously compounded discount rate of the tranche legs.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>3.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.6</code></td>
+<td>Position cap per tranche (long = selling protection, short = buying it).</td>
+</tr>
+<tr>
+<td><code>pilot_paths</code></td>
+<td><code>4000</code></td>
+<td>Monte-Carlo scenarios the model uses to estimate the tranche moments.</td>
+</tr>
+<tr>
+<td><code>pilot_seed</code></td>
+<td><code>4242</code></td>
+<td>Random seed of the model's moment-estimation simulation.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">CDO Tranche-Skew Relative Value  [credit]
+scenarios: 10000   periods: 20   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +8.47%    +8.04%    1.053    1.088    -21.65%    -16.94%
+benchmark (equal wt)       +4.35%    +4.41%    0.986    1.010    -18.24%    -10.10%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.067   yield +4.12 bps   vol +3.64 bps
+vs benchmark          : alpha +2.44% p.a.   beta 1.528
+model diagnostics     : gaussian_equity_spread=0.0792584, gaussian_senior_spread=0.00396414, market_equity_spread=0.237775, market_implied_base_corr_equity=0.001, market_implied_base_corr_senior=0.322207, market_senior_spread=0.00495518, model_equity_spread=0.0704548, model_implied_base_corr_equity=0.619528, model_implied_base_corr_senior=0.353526, model_senior_spread=0.00567268
+hit rate (positive yr): 71.6%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.024394, &quot;ann_vol&quot;: 0.080446, &quot;ann_yield&quot;: 0.084701, &quot;benchmark_ann_vol&quot;: 0.044065, &quot;benchmark_ann_yield&quot;: 0.043457, &quot;benchmark_cvar95&quot;: -0.18241, &quot;benchmark_sharpe&quot;: 0.9862, &quot;beta&quot;: 1.5284, &quot;cvar95&quot;: -0.216468, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.7163, &quot;index&quot;: 43, &quot;max_drawdown&quot;: -0.169373, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 20, &quot;seed&quot;: 7, &quot;sharpe&quot;: 1.0529, &quot;sharpe_uplift&quot;: 0.0667, &quot;slug&quot;: &quot;credit-43-cdo-tranche-skew-relative-value&quot;, &quot;sortino&quot;: 1.0884, &quot;title&quot;: &quot;CDO Tranche-Skew Relative Value&quot;, &quot;x_gaussian_equity_spread&quot;: 0.079258, &quot;x_gaussian_senior_spread&quot;: 0.003964, &quot;x_market_equity_spread&quot;: 0.237775, &quot;x_market_implied_base_corr_equity&quot;: 0.001, &quot;x_market_implied_base_corr_senior&quot;: 0.322207, &quot;x_market_senior_spread&quot;: 0.004955, &quot;x_model_equity_spread&quot;: 0.070455, &quot;x_model_implied_base_corr_equity&quot;: 0.619528, &quot;x_model_implied_base_corr_senior&quot;: 0.353526, &quot;x_model_senior_spread&quot;: 0.005673}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       8.09%     8.46%    0.956
+    11       8.11%     8.42%    0.963
+    23       8.30%     8.28%    1.002
+    41       8.19%     8.43%    0.971
+    97       8.57%     8.07%    1.063
+mean +/- sd      : 8.25% +/- 0.20%   Sharpe 0.991 +/- 0.044
+
+[sensitivity] correlation sweep (n_paths=4000)
+   correlation   ann yield   ann vol   Sharpe
+           0.1       9.41%     9.26%    1.016
+           0.2       8.80%     8.91%    0.988
+           0.3       8.09%     8.46%    0.956
+           0.5       6.81%     7.41%    0.918
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+8.47% with a Sharpe ratio of 1.05, against
+4.35% and 0.99 for the benchmark — a
+risk-adjusted uplift of +0.07 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>correlation</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>9</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The exact pricer enumerates the 2^10 default subsets of the pool on a
+40 x 24 node quadrature over the factor and the chi-square mixing variable,
+and the Gaussian copula enters as the nu -&gt; infinity limit of the same
+pricer, so the only difference between the model and the market's pricing
+model is the copula (plus the premium). The implied base correlations are
+diagnostics computed with the large-pool Vasicek formula and are not used in
+the allocation. Weights are long/short: a positive weight sells protection,
+a negative one buys it, so the book can hold the senior tranche as a hedge.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-43-cdo-tranche-skew-relative-value/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+8.47%</dd></div><div class='sm'><dt>ann vol</dt><dd>8.04%</dd></div><div class='sm'><dt>Sharpe</dt><dd>1.05</dd></div><div class='sm'><dt>Sortino</dt><dd>1.09</dd></div><div class='sm'><dt>CVaR95</dt><dd>-21.65%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-16.94%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.07</dd></div><div class='sm'><dt>hit rate</dt><dd>71.6%</dd></div><div class='sm'><dt>alpha</dt><dd>+2.44%</dd></div><div class='sm'><dt>beta</dt><dd>1.53</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-43-cdo-tranche-skew-relative-value" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-42-shot-noise-default-intensity/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Shot-Noise Default-Intensity Credit Book</span></a>
+          <a class='side-navlink' href='../credit-44-liquidity-driven-coupon-default/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Liquidity-Driven Coupon Default</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

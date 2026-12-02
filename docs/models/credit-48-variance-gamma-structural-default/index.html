@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variance-Gamma Structural Default · Model 48 · Quant Yield Models</title>
+  <meta name="description" content="Runs a structural default model in which asset returns follow a variance-gamma Lévy process instead of a geometric Brownian motion. A gamma time change scales the Gaussian incremen…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 48</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 48 of 100 · Credit Derivative Optimization</p>
+          <h1>Variance-Gamma Structural Default</h1>
+          <p class="article-slug">credit-48-variance-gamma-structural-default</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 48 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Runs a structural default model in which asset returns follow a
+variance-gamma Lévy process instead of a geometric Brownian motion. A
+gamma time change scales the Gaussian increment, giving asset returns a
+kurtosis of 3(1+nu) and a symmetric fat-tailed law whose default
+probability is a gamma mixture of normal return probabilities. Fat tails
+move probability mass both towards the mean and into the tails, so the
+variance-gamma default probability sits below Merton's for names close to
+their barrier and above it, by a wide margin, for names far from it. The
+market quotes every name on the Merton probability with a name-specific
+error, so it underprices the safe names and overprices the distressed
+ones; the model's mean-variance book is built on the variance-gamma
+probabilities. Periods are annual so that the one-year law is the
+one-period law, and defaults are simulated with a common gamma time
+change so that they cluster. The benchmark is the equal-weighted book on
+the same scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Asset returns.</strong> Over the horizon <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi></mrow></math></span> the log asset return is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><mo>&#x02212;</mo><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo><mi>&#x003C4;</mi><mo>&#x0002B;</mo><mi>&#x003C3;</mi><msqrt><mrow><mi>G</mi></mrow></msqrt><mspace width="0.167em" /><mi>Z</mi></mrow></math></span>
+with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi><mi>&#x0007E;</mi><mi>N</mi><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi><mi>&#x0007E;</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003BD;</mi><mo>&#x0002C;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> independent of <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi></mrow></math></span>, so that
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>G</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>&#x003C4;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D54D;</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mi>&#x003C4;</mi></mrow></math></span> and the kurtosis is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>. Default occurs
+when <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi><mo>&#x0003C;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mi>F</mi><mo>&#x0002F;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>, i.e. when <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi><mo>&#x0003C;</mo><mo>&#x02212;</mo><msub><mi>d</mi><mi>k</mi></msub><msqrt><mrow><mi>&#x003C4;</mi></mrow></msqrt><mo>&#x0002F;</mo><msqrt><mrow><mi>G</mi></mrow></msqrt></mrow></math></span> for the distance to default <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>k</mi></msub></mrow></math></span>.</p>
+<p><strong>Default probability.</strong> Conditionally on <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi></mrow></math></span> the probability is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mi>d</mi><mi>k</mi></msub><msqrt><mrow><mi>&#x003C4;</mi></mrow></msqrt><mo>&#x0002F;</mo><msqrt><mrow><mi>G</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>, so
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x1D53C;</mi><mi>G</mi></msub><mspace width="negativethinmathspace" /><mo stretchy="false">[</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mi>d</mi><mi>k</mi></msub><msqrt><mrow><mi>&#x003C4;</mi></mrow></msqrt><mo>&#x0002F;</mo><msqrt><mrow><mi>G</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>, a gamma mixture of normal probabilities
+evaluated by Gauss-Laguerre quadrature; <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math></span> recovers Merton.</p>
+<p><strong>Quotes and allocation.</strong> The market quotes <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>&#x003B4;</mi><mspace width="0.167em" /><msubsup><mi>P</mi><mi>k</mi><mrow><mi>M</mi><mi>e</mi><mi>r</mi><mi>t</mi><mi>o</mi><mi>n</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003C0;</mi><mo stretchy="false">&#x00029;</mo><msub><mi>m</mi><mi>k</mi></msub></mrow></math></span>. The bond
+earns <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub><mi>h</mi></mrow></math></span>, loses <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span> with variance-gamma probability <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>k</mi></msub></mrow></math></span>: <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mi>k</mi></msub><mi>h</mi><mo>&#x02212;</mo><mi>&#x003B4;</mi><msub><mi>P</mi><mi>k</mi></msub></mrow></math></span>.
+The covariance stacks the one-factor default covariance on <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>k</mi></msub></mrow></math></span> plus mark-to-market noise.
+Long-only mean-variance with a position cap; the benchmark is the equal-weighted book.</p>
+<p><strong>Periods.</strong> Periods are annual: a variance-gamma process has no constant intensity and a
+barrier crossing at a shorter horizon is a first-passage problem, so the one-period probability
+is taken as the one-year gamma mixture, which keeps the model, the quotes and the simulation
+exactly consistent.</p>
+<p><strong>Simulation.</strong> Each year draws a common gamma time change <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>G</mi><mi>t</mi></msub><mi>&#x0007E;</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003BD;</mi><mo>&#x0002C;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> that
+scales the Gaussian factor and idiosyncratic shocks alike, so defaults cluster in time.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>1</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>5</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>asset_vols</code></td>
+<td><code>(0.45, 0.38, 0.32, 0.27, 0.25, 0.22, 0.18, 0.15, 0.12, 0.1)</code></td>
+<td>Asset-value volatility of each obligor.</td>
+</tr>
+<tr>
+<td><code>leverage</code></td>
+<td><code>(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)</code></td>
+<td>Debt face value over asset value of each obligor.</td>
+</tr>
+<tr>
+<td><code>asset_drift</code></td>
+<td><code>0.04</code></td>
+<td>Drift of the asset-value process.</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td><code>1.0</code></td>
+<td>Horizon of the default probability, in years.</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.45</code></td>
+<td>Loss given default.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.18</code></td>
+<td>One-factor default / asset-return correlation.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.03</code></td>
+<td>Annual volatility of mark-to-market spread noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>4.0</code></td>
+<td>Mean-variance risk aversion (higher = more diversified).</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.35</code></td>
+<td>Long-only position cap per obligor.</td>
+</tr>
+<tr>
+<td><code>vg_nu</code></td>
+<td><code>0.75</code></td>
+<td>Variance rate of the gamma subordinator: asset-return kurtosis is 3 (1 + nu), nu -&gt; 0 is Gaussian (Merton).</td>
+</tr>
+<tr>
+<td><code>vg_nodes</code></td>
+<td><code>64</code></td>
+<td>Gauss-Laguerre quadrature points of the gamma mixture.</td>
+</tr>
+<tr>
+<td><code>market_pd_multiple</code></td>
+<td><code>(1.5, 0.7, 1.4, 0.8, 1.2, 1.3, 0.7, 1.4, 1.3, 0.9)</code></td>
+<td>Ratio of the market's estimate of each name's Merton default probability to the model's Merton value (above 1 = quoted too wide, cheap).</td>
+</tr>
+<tr>
+<td><code>risk_premium</code></td>
+<td><code>0.5</code></td>
+<td>Risk premium the market adds to the Merton expected loss of every name.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Variance-Gamma Structural Default  [credit]
+scenarios: 10000   periods: 5   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +5.11%    +7.22%    0.708    1.467     -5.20%     -6.77%
+benchmark (equal wt)       +2.10%    +4.97%    0.422    0.852     -4.36%     -4.93%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.285   yield +3.02 bps   vol +2.26 bps
+vs benchmark          : alpha +2.73% p.a.   beta 1.207
+model diagnostics     : EL_annual=0.0359008, PD_ratio_weighted=0.861331, PD_weighted_merton=0.0939084, PD_weighted_vg=0.0801893, spread_carry=0.0899312
+hit rate (positive yr): 88.4%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.027299, &quot;ann_vol&quot;: 0.072246, &quot;ann_yield&quot;: 0.051132, &quot;benchmark_ann_vol&quot;: 0.049651, &quot;benchmark_ann_yield&quot;: 0.020966, &quot;benchmark_cvar95&quot;: -0.043554, &quot;benchmark_sharpe&quot;: 0.4223, &quot;beta&quot;: 1.2069, &quot;cvar95&quot;: -0.052049, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.8841, &quot;index&quot;: 48, &quot;max_drawdown&quot;: -0.067683, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 5, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.7078, &quot;sharpe_uplift&quot;: 0.2855, &quot;slug&quot;: &quot;credit-48-variance-gamma-structural-default&quot;, &quot;sortino&quot;: 1.4668, &quot;title&quot;: &quot;Variance-Gamma Structural Default&quot;, &quot;x_EL_annual&quot;: 0.035901, &quot;x_PD_ratio_weighted&quot;: 0.861331, &quot;x_PD_weighted_merton&quot;: 0.093908, &quot;x_PD_weighted_vg&quot;: 0.080189, &quot;x_spread_carry&quot;: 0.089931}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       5.09%     7.32%    0.696
+    11       5.06%     7.25%    0.697
+    23       5.08%     7.31%    0.695
+    41       5.09%     7.22%    0.704
+    97       5.00%     7.38%    0.677
+mean +/- sd      : 5.06% +/- 0.04%   Sharpe 0.694 +/- 0.010
+
+[sensitivity] vg_nu sweep (n_paths=4000)
+         vg_nu   ann yield   ann vol   Sharpe
+           0.1       4.56%     7.47%    0.611
+          0.25       4.82%     7.37%    0.654
+          0.75       5.09%     7.32%    0.696
+           1.5       5.42%     7.00%    0.774
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+5.11% with a Sharpe ratio of 0.71, against
+2.10% and 0.42 for the benchmark — a
+risk-adjusted uplift of +0.29 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>vg_nu</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The variance-gamma default probability is a one-dimensional gamma mixture
+evaluated by Gauss-Laguerre quadrature; with <code>vg_nu</code> near zero it
+coincides with Merton's. The fat-tailed law moves probability mass in
+both directions: for a name close to its default barrier the default
+probability falls relative to Merton, for a name far from it the
+probability rises several-fold, which is the effect the model prices. The
+simulation mixes the Gaussian copula with a common gamma time change, so
+defaults cluster in time as they do in the data.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-48-variance-gamma-structural-default/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+5.11%</dd></div><div class='sm'><dt>ann vol</dt><dd>7.22%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.71</dd></div><div class='sm'><dt>Sortino</dt><dd>1.47</dd></div><div class='sm'><dt>CVaR95</dt><dd>-5.20%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-6.77%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.29</dd></div><div class='sm'><dt>hit rate</dt><dd>88.4%</dd></div><div class='sm'><dt>alpha</dt><dd>+2.73%</dd></div><div class='sm'><dt>beta</dt><dd>1.21</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-48-variance-gamma-structural-default" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-47-altman-z-score-loss-model/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Altman Z&#x27;-Score Loss Model</span></a>
+          <a class='side-navlink' href='../credit-49-credit-quality-drift/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Credit-Quality Drift (Rating Momentum)</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

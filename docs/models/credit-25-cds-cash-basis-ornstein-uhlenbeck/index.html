@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CDS–Cash Basis Trades with Ornstein–Uhlenbeck Mean Reversion · Model 25 · Quant Yield Models</title>
+  <meta name="description" content="Runs the CDS–cash basis of ten names: buy the cash bond, buy CDS protection and earn the asset-swap spread minus the CDS premium while the basis mean-reverts. Each basis follows a …">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 25</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 25 of 100 · Credit Derivative Optimization</p>
+          <h1>CDS–Cash Basis Trades with Ornstein–Uhlenbeck Mean Reversion</h1>
+          <p class="article-slug">credit-25-cds-cash-basis-ornstein-uhlenbeck</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 25 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Runs the CDS–cash basis of ten names: buy the cash bond, buy CDS
+protection and earn the asset-swap spread minus the CDS premium while the
+basis mean-reverts. Each basis follows a correlated Ornstein–Uhlenbeck process,
+so the expected return of a basis position is its carry plus the duration-scaled
+reversion pull towards the long-run level, minus a small residual default loss.
+The model concentrates on the names whose basis is furthest from its mean per
+unit of basis volatility.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Basis dynamics.</strong> The basis of name <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msubsup><mi>s</mi><mi>k</mi><mrow><mtext>ASW</mtext></mrow></msubsup><mo>&#x02212;</mo><msubsup><mi>s</mi><mi>k</mi><mrow><mtext>CDS</mtext></mrow></msubsup></mrow></math></span>
+in percent, follows an Ornstein–Uhlenbeck process driven by a common factor and
+an idiosyncratic shock,</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><msub><mi>b</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B8;</mi><mi>k</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>d</mi><mi>t</mi><mo>&#x0002B;</mo><msub><mi>&#x003C3;</mi><mi>k</mi></msub><mo minsize="1.2em" maxsize="1.2em">(</mo><msqrt><mi>&#x003C1;</mi></msqrt><mspace width="0.167em" /><mi>d</mi><mi>W</mi><mo>&#x0002B;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt><mspace width="0.167em" /><mi>d</mi><msub><mi>W</mi><mi>k</mi></msub><mo minsize="1.2em" maxsize="1.2em">)</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>with mean-reversion speed <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BA;</mi><mi>k</mi></msub></mrow></math></span>, long-run level <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B8;</mi><mi>k</mi></msub></mrow></math></span> and volatility
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>k</mi></msub></mrow></math></span>. The discretised step over a period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math></span> is exact in the mean and
+variance: <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x0002B;</mo><mi>h</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B8;</mi><mi>k</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mi>h</mi><mo>&#x0002B;</mo><msub><mi>&#x003C3;</mi><mi>k</mi></msub><msqrt><mi>h</mi></msqrt><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><msqrt><mi>&#x003C1;</mi></msqrt><mspace width="0.167em" /><mi>z</mi><mo>&#x0002B;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt><mspace width="0.167em" /><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>.</p>
+<p><strong>Position P&amp;L.</strong> A long-basis position (long the cash bond, long CDS protection)
+earns the basis as carry, is marked to market through the spread duration <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>k</mi></msub></mrow></math></span>,
+and keeps a residual default risk <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B7;</mi><mspace width="0.167em" /><mi>&#x003B4;</mi></mrow></math></span> that the hedge does not cover
+(a recovery mismatch), so per period</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>h</mi><mo>&#x0002B;</mo><msub><mi>D</mi><mi>k</mi></msub><mspace width="0.167em" /><mo minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x0002B;</mo><mi>h</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">)</mo><mo>&#x02212;</mo><mi>&#x003B7;</mi><mspace width="0.167em" /><mi>&#x003B4;</mi><mspace width="0.167em" /><mn mathvariant="bold">1</mn><mo stretchy="false">&#x0007B;</mo><msub><mtext>default</mtext><mi>k</mi></msub><mo stretchy="false">&#x0007D;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi mathvariant="double-struck">P</mi><mo stretchy="false">&#x00028;</mo><msub><mtext>default</mtext><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo minsize="1.2em" maxsize="1.2em">(</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>h</mi></mrow></msup><mo minsize="1.2em" maxsize="1.2em">)</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub></mrow></math></span> the CDS-implied intensity. Taking expectations over the OU path, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msub><mi>&#x003B8;</mi><mi>k</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>&#x003B8;</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub><mi>t</mi></mrow></msup></mrow></math></span>,
+so the expected basis converges within about <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><msub><mi>&#x003BA;</mi><mi>k</mi></msub></mrow></math></span> years and the
+convergence gain is earned once. Averaged over the <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods the expected
+return of name <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> is</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mi>T</mi></mrow></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0002B;</mo><mfrac><mrow><msub><mi>D</mi><mi>k</mi></msub><mspace width="0.167em" /><mo minsize="1.2em" maxsize="1.2em">(</mo><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x02212;</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">)</mo></mrow><mrow><mi>T</mi></mrow></mfrac><mo>&#x02212;</mo><mi>&#x003B7;</mi><mspace width="0.167em" /><mi>&#x003B4;</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>h</mi></mrow></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003A3;</mi><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>D</mi><mi>&#x003C3;</mi><msqrt><mi>h</mi></msqrt><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mo minsize="1.2em" maxsize="1.2em">(</mo><mi>&#x003C1;</mi><mspace width="0.167em" /><mn mathvariant="bold">1</mn><msup><mn mathvariant="bold">1</mn><mo>&#x022A4;</mo></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi><mo stretchy="false">&#x00029;</mo><mi>I</mi><mo minsize="1.2em" maxsize="1.2em">)</mo><mspace width="0.167em" /><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>D</mi><mi>&#x003C3;</mi><msqrt><mi>h</mi></msqrt><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>the OU increment having variance <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003C3;</mi><mi>k</mi><mn>2</mn></msubsup><mi>h</mi></mrow></math></span> whatever the current level.</p>
+<p><strong>Allocation.</strong> The book is allocated by long-only mean-variance on these
+moments: names far below their long-run level offer a large convergence gain,
+names far above face an expected tightening larger than their carry. The
+simulation evolves the bases with the exact OU step and realises the carry,
+the mark-to-market and the residual default loss, so the expected simulated
+reversion equals the model value.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>36</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>basis_now</code></td>
+<td><code>(1.2, -0.8, 1.6, -0.35, 2.1, -1.4, 0.9, 1.5, -0.6, 1.8)</code></td>
+<td>Current CDS-cash basis of each name (asset-swap spread minus CDS spread), in percent.</td>
+</tr>
+<tr>
+<td><code>basis_mean</code></td>
+<td><code>(0.15, 0.2, 0.1, 0.25, 0.05, 0.15, 0.2, 0.1, 0.25, 0.15)</code></td>
+<td>Long-run level of each basis, in percent.</td>
+</tr>
+<tr>
+<td><code>basis_kappa</code></td>
+<td><code>(1.8, 2.6, 1.5, 3.2, 2.0, 3.0, 2.4, 1.6, 3.6, 2.2)</code></td>
+<td>Mean-reversion speed of each basis, per year.</td>
+</tr>
+<tr>
+<td><code>basis_vol</code></td>
+<td><code>(0.42, 0.55, 0.38, 0.62, 0.48, 0.35, 0.5, 0.44, 0.58, 0.4)</code></td>
+<td>Volatility of each basis, in percent per square-root year.</td>
+</tr>
+<tr>
+<td><code>basis_duration</code></td>
+<td><code>(4.0, 5.5, 3.5, 6.0, 4.5, 3.0, 5.0, 3.8, 6.5, 4.2)</code></td>
+<td>Spread duration scaling the mark-to-market of the basis position.</td>
+</tr>
+<tr>
+<td><code>cds_spreads</code></td>
+<td><code>(2.8, 1.1, 5.5, 1.6, 7.9, 0.8, 3.9, 1.4, 6.4, 2.2)</code></td>
+<td>CDS spread of each name, in percent (drives the residual default risk).</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.45</code></td>
+<td>Loss given default of the cash bond.</td>
+</tr>
+<tr>
+<td><code>hedge_residual</code></td>
+<td><code>0.08</code></td>
+<td>Fraction of the loss given default that the CDS hedge does not cover.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.3</code></td>
+<td>Correlation of the basis innovations across names.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.004</code></td>
+<td>Annual volatility of the mark-to-market noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>8.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.3</code></td>
+<td>Long-only position cap per name.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">CDS–Cash Basis Trades with Ornstein–Uhlenbeck Mean Reversion  [credit]
+scenarios: 10000   periods: 36   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +1.54%    +2.38%    0.646    1.107     +0.48%     -2.68%
+benchmark (equal wt)       -0.52%    +1.56%   -0.336   -0.446     -1.32%     -2.93%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.982   yield +2.06 bps   vol +0.83 bps
+vs benchmark          : alpha +2.18% p.a.   beta 1.217
+model diagnostics     : current_basis_weighted=-0.00875, expected_reversion_weighted=0.0506159, realised_reversion_weighted=0.0506664, residual_pd_weighted=0.00504269
+hit rate (positive yr): 99.8%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.021824, &quot;ann_vol&quot;: 0.02385, &quot;ann_yield&quot;: 0.015405, &quot;benchmark_ann_vol&quot;: 0.015586, &quot;benchmark_ann_yield&quot;: -0.005243, &quot;benchmark_cvar95&quot;: -0.013205, &quot;benchmark_sharpe&quot;: -0.3364, &quot;beta&quot;: 1.2167, &quot;cvar95&quot;: 0.004833, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.998, &quot;index&quot;: 25, &quot;max_drawdown&quot;: -0.026772, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 36, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.6459, &quot;sharpe_uplift&quot;: 0.9823, &quot;slug&quot;: &quot;credit-25-cds-cash-basis-ornstein-uhlenbeck&quot;, &quot;sortino&quot;: 1.107, &quot;title&quot;: &quot;CDS\u2013Cash Basis Trades with Ornstein\u2013Uhlenbeck Mean Reversion&quot;, &quot;x_current_basis_weighted&quot;: -0.00875, &quot;x_expected_reversion_weighted&quot;: 0.050616, &quot;x_realised_reversion_weighted&quot;: 0.050666, &quot;x_residual_pd_weighted&quot;: 0.005043}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       1.55%     2.37%    0.652
+    11       1.54%     2.40%    0.641
+    23       1.52%     2.38%    0.638
+    41       1.55%     2.38%    0.651
+    97       1.53%     2.38%    0.643
+mean +/- sd      : 1.54% +/- 0.01%   Sharpe 0.645 +/- 0.006
+
+[sensitivity] correlation sweep (n_paths=4000)
+   correlation   ann yield   ann vol   Sharpe
+          0.05       1.55%     2.05%    0.757
+           0.3       1.55%     2.37%    0.652
+           0.6       1.54%     2.71%    0.568
+           0.9       1.53%     3.02%    0.508
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+1.54% with a Sharpe ratio of 0.65, against
+-0.52% and -0.34 for the benchmark — a
+risk-adjusted uplift of +0.98 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>correlation</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The basis trade is funded at the same rate on both legs, so the carry is
+the basis itself. The residual default loss is a recovery mismatch, not a
+full default loss — the CDS hedge covers the principal. The allocation is
+myopic (based on the current basis); the simulation holds the position.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-25-cds-cash-basis-ornstein-uhlenbeck/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+1.54%</dd></div><div class='sm'><dt>ann vol</dt><dd>2.38%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.65</dd></div><div class='sm'><dt>Sortino</dt><dd>1.11</dd></div><div class='sm'><dt>CVaR95</dt><dd>0.48%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-2.68%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.98</dd></div><div class='sm'><dt>hit rate</dt><dd>99.8%</dd></div><div class='sm'><dt>alpha</dt><dd>+2.18%</dd></div><div class='sm'><dt>beta</dt><dd>1.22</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-25-cds-cash-basis-ornstein-uhlenbeck" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-24-first-to-default-basket-premium/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>First-to-Default Basket Premium Allocation</span></a>
+          <a class='side-navlink' href='../credit-26-gumbel-survival-copula-defaults/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Tail-Dependent Defaults with the Gumbel Survival Copula</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>
