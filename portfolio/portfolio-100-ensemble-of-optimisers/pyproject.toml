@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-100-ensemble-of-optimisers"
+version = "0.1.0"
+description = "The collection's capstone: five classical allocation rules — mean-variance, minimum variance, risk parity, inverse volatility and maximum diversification — are each solved, scored by their Sharpe ratio on a scenario sample, and blended with softmax weights at a chosen temperature. Ensembling decorrelated allocation rules is the portfolio analogue of model averaging: no single rule dominates every universe, and the blend inherits their collective stability. Benchmarked against the equal-weighted naive book on the same scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_100_ensemble_of_optimisers = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

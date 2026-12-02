@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-71-max-drawdown-constrained"
+version = "0.1.0"
+description = "Adds the constraint practitioners actually care about to the mean-variance programme: the expected maximum drawdown of the book, measured across a sample of simulated paths, may not exceed a fixed limit (Chekhlov-Uryasev-Zabarankin). The programme is solved with SLSQP, the drawdown constraint entering as a nonlinear inequality, and the resulting risk-adjusted yield is benchmarked against the equal-weighted naive book on the same scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_71_max_drawdown_constrained = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

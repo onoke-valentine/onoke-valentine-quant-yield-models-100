@@ -794,13 +794,20 @@ Each repository contains exactly the same seven artefacts:
 Start with **[CATALOG.md](CATALOG.md)** — it lists all 100 models with their
 benchmark yield, volatility, Sharpe ratio, 95% CVaR and test status.
 
+**Live catalogue:** <https://onoke-valentine.github.io/onoke-valentine-quant-yield-models-100/>
+— an interactive GitHub Pages site with a white-background theme: sortable
+benchmark tables, risk/reward charts, per-model captured output, and a
+**published documentation page for every model** (its README rendered with the
+mathematical formulation as native MathML). Served from `docs/`.
+
 ## Layout
 
 ```
 credit/        50 repositories: credit-01-merton-distance-to-default ... credit-50-...
 portfolio/     50 repositories: portfolio-51-markowitz-mean-variance ... portfolio-100-...
 generator/     spec registry + templates + builder that produces the 100 repositories
-scripts/       publish_to_github.py, verify_all.py, build_catalog.py
+scripts/       publish_to_github.py, build_site_data.py, build_model_pages.py
+docs/          GitHub Pages site (plain HTML/CSS/JS + one page per model, from each README)
 CATALOG.md     master catalogue with benchmark yields for all 100 models
 ```
 
@@ -818,7 +825,9 @@ pytest -q                    # runs the test-suite
 
 ```bash
 python generator/build.py --all        # rebuild all 100 repositories from their specs
-python scripts/verify_all.py           # re-run every test-suite and simulation, rewrite CATALOG.md
+python generator/build.py --catalog    # rewrite CATALOG.md and this README from results.json
+python scripts/build_site_data.py      # refresh docs/data.js for the GitHub Pages site
+python scripts/build_model_pages.py    # re-render docs/models/<slug>/ pages (pip install markdown latex2mathml)
 python scripts/publish_to_github.py --dry-run   # preview the GitHub publishing plan
 python scripts/publish_to_github.py --all       # publish all 100 as public repos under onoke-valentine
 ```

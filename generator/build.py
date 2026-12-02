@@ -155,7 +155,11 @@ def render_files(spec: dict, benchmark_output: str = "", test_count: int = 0) ->
         "FAMILY_KEYWORD": "credit-derivatives" if spec["family"] == "credit" else "portfolio-optimization",
         "INDEX": spec["index"],
         "SUMMARY": spec["summary"].strip(),
-        "SUMMARY_ONE_LINE": " ".join(spec["summary"].split()),
+        # one-line version feeds pyproject.toml: strip inline maths and any
+        # backslashes so the TOML string stays valid whatever the spec says
+        "SUMMARY_ONE_LINE": re.sub(
+            r"\s+", " ", re.sub(r"\$[^$]*\$", " ", spec["summary"]).replace("\\", "")
+        ).strip(),
         "IMPORTS": spec.get("imports", "").rstrip(),
         "DEFAULTS_LIT": format_defaults(spec["defaults"]),
         "SPEC_CODE": spec["code"].strip("\n"),

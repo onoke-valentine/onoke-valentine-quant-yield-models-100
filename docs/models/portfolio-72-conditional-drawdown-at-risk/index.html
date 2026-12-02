@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conditional Drawdown-at-Risk Portfolio · Model 72 · Quant Yield Models</title>
+  <meta name="description" content="Minimises the conditional drawdown-at-risk (CDaR) — the mean of the worst 5% of simulated path drawdowns — subject to matching the benchmark&#x27;s expected return. CDaR is the drawdown…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 72</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 72 of 100 · Portfolio Optimization</p>
+          <h1>Conditional Drawdown-at-Risk Portfolio</h1>
+          <p class="article-slug">portfolio-72-conditional-drawdown-at-risk</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 72 of 100</strong> · <code>Portfolio Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Minimises the conditional drawdown-at-risk (CDaR) — the mean of
+the worst 5% of simulated path drawdowns — subject to matching the benchmark's
+expected return.  CDaR is the drawdown analogue of CVaR: a coherent, tail
+sensitive risk measure that penalises the depth of the worst paths rather than
+average dispersion.  Benchmarked against the equal-weighted naive book on the
+same scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Measure.</strong>  With per-path maximum drawdowns
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow><mi>j</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x1D430;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mo>&#x02026;</mo><mo>&#x0002C;</mo><mi>J</mi></mrow></math></span> (each <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02264;</mo><mn>0</mn></mrow></math></span>), ordered
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></msub><mo>&#x02264;</mo><mo>&#x02026;</mo><mo>&#x02264;</mo><msub><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="false">&#x00028;</mo><mi>J</mi><mo stretchy="false">&#x00029;</mo></mrow></msub></mrow></math></span>, the conditional
+drawdown-at-risk at level <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math></span> is the tail mean</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mi>&#x003B2;</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x1D430;</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.278em" /><mo>&#x0003D;</mo><mspace width="0.278em" /><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo><mi>J</mi></mrow></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo><mi>J</mi></mrow></msubsup><msub><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow><mrow><mo stretchy="false">&#x00028;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x1D430;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>i.e. the average of the most severe <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> fraction of drawdown
+realisations.</p>
+<p><strong>Programme.</strong>  Subject to matching the benchmark's expected per-period
+return <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo>&#x0003D;</mo><msup><mover><mrow><mi>&#x1D430;</mi></mrow><mo stretchy="true">&#x000AF;</mo></mover><mrow><mo>&#x022A4;</mo></mrow></msup><msub><mrow><mi mathvariant="bold-italic">&#x003BC;</mi></mrow><mi>h</mi></msub></mrow></math></span>,</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>min</mo><mrow><mi>&#x1D430;</mi></mrow></msub><mspace width="0.278em" /><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mi>&#x003B2;</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x1D430;</mi><mo stretchy="false">&#x00029;</mo><mspace width="1em" /><mtext>s.t.</mtext><mspace width="1em" /><msubsup><mrow><mi mathvariant="bold-italic">&#x003BC;</mi></mrow><mi>h</mi><mrow><mo>&#x022A4;</mo></mrow></msubsup><mi>&#x1D430;</mi><mo>&#x02265;</mo><mi>&#x003C4;</mi><mo>&#x0002C;</mo><mspace width="2em" /><msub><mo>&#x02211;</mo><mi>k</mi></msub><msub><mi>w</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><mspace width="0.278em" /><mn>0</mn><mo>&#x02264;</mo><msub><mi>w</mi><mi>k</mi></msub><mo>&#x02264;</mo><msub><mi>w</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0002C;</mo></mrow></math></div>
+<p>solved with SLSQP on a simulated path sample.  Where variance is blind to the
+<em>sequence</em> of returns, CDaR responds directly to the worst peak-to-trough
+experiences, tilting the book towards assets with shallow drawdown profiles.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>mus</code></td>
+<td><code>(0.115, 0.075, 0.095, 0.055, 0.07, 0.048, 0.038, 0.028)</code></td>
+<td>Annual expected return of each asset class.</td>
+</tr>
+<tr>
+<td><code>vols</code></td>
+<td><code>(0.24, 0.26, 0.17, 0.15, 0.12, 0.09, 0.06, 0.045)</code></td>
+<td>Annual volatility of each asset class.</td>
+</tr>
+<tr>
+<td><code>betas</code></td>
+<td><code>(1.25, 1.05, 0.95, 0.8, 0.7, 0.5, 0.3, 0.1)</code></td>
+<td>Loading of each asset class on the common market factor.</td>
+</tr>
+<tr>
+<td><code>factor_vol</code></td>
+<td><code>0.15</code></td>
+<td>Annual volatility of the common market factor.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>4.0</code></td>
+<td>Unused by the rule (kept for harness compatibility).</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.4</code></td>
+<td>Long-only position cap per asset class.</td>
+</tr>
+<tr>
+<td><code>estimation_paths</code></td>
+<td><code>800</code></td>
+<td>Number of simulated paths the drawdown tail is measured on.</td>
+</tr>
+<tr>
+<td><code>cdar_beta</code></td>
+<td><code>0.95</code></td>
+<td>Tail level of the conditional drawdown-at-risk objective.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Conditional Drawdown-at-Risk Portfolio  [portfolio]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +8.21%   +19.52%    0.420    0.671    -10.34%    -29.09%
+benchmark (equal wt)       +6.18%   +11.19%    0.552    0.904     -4.63%    -16.53%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe -0.132   yield +2.03 bps   vol +8.34 bps
+vs benchmark          : alpha -1.43% p.a.   beta 1.670
+model diagnostics     : active_share=1.25, cdar_estimate=-0.543922, expected_return=0.095, portfolio_vol=0.196224
+hit rate (positive yr): 80.4%
+BENCHMARK_JSON {&quot;alpha&quot;: -0.014337, &quot;ann_vol&quot;: 0.195219, &quot;ann_yield&quot;: 0.082069, &quot;benchmark_ann_vol&quot;: 0.111852, &quot;benchmark_ann_yield&quot;: 0.061789, &quot;benchmark_cvar95&quot;: -0.046332, &quot;benchmark_sharpe&quot;: 0.5524, &quot;beta&quot;: 1.6699, &quot;cvar95&quot;: -0.103427, &quot;family&quot;: &quot;portfolio&quot;, &quot;hit_rate&quot;: 0.8037, &quot;index&quot;: 72, &quot;max_drawdown&quot;: -0.290897, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.4204, &quot;sharpe_uplift&quot;: -0.132, &quot;slug&quot;: &quot;portfolio-72-conditional-drawdown-at-risk&quot;, &quot;sortino&quot;: 0.6715, &quot;title&quot;: &quot;Conditional Drawdown-at-Risk Portfolio&quot;, &quot;x_active_share&quot;: 1.25, &quot;x_cdar_estimate&quot;: -0.543922, &quot;x_expected_return&quot;: 0.095, &quot;x_portfolio_vol&quot;: 0.196224}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       8.05%    19.49%    0.413
+    11       8.42%    19.60%    0.430
+    23       7.43%    19.20%    0.387
+    41       7.47%    19.22%    0.389
+    97       8.30%    19.49%    0.426
+mean +/- sd      : 7.93% +/- 0.46%   Sharpe 0.409 +/- 0.020
+
+[sensitivity] cdar_beta sweep (n_paths=4000)
+     cdar_beta   ann yield   ann vol   Sharpe
+           0.9       7.31%    19.10%    0.383
+          0.95       8.05%    19.49%    0.413
+         0.975       8.05%    19.49%    0.413
+          0.99       8.05%    19.49%    0.413
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+8.21% with a Sharpe ratio of 0.42, against
+6.18% and 0.55 for the benchmark — a
+risk-adjusted uplift of -0.13 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>cdar_beta</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>6</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The model is deliberately self-contained: parameters are calibrated to
+plausible but illustrative values, and the benchmark is an equal-weighted
+naive book simulated on exactly the same scenarios, so differences are
+attributable to the model rather than to the scenario draw. Natural
+extensions are: calibrating the parameters to market data, adding
+transaction costs and liquidity haircuts, and re-running the sensitivity
+sweep in <code>run_simulation.py</code> over the region your book actually occupies.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/portfolio/portfolio-72-conditional-drawdown-at-risk/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+8.21%</dd></div><div class='sm'><dt>ann vol</dt><dd>19.52%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.42</dd></div><div class='sm'><dt>Sortino</dt><dd>0.67</dd></div><div class='sm'><dt>CVaR95</dt><dd>-10.34%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-29.09%</dd></div><div class='sm'><dt>uplift</dt><dd>-0.13</dd></div><div class='sm'><dt>hit rate</dt><dd>80.4%</dd></div><div class='sm'><dt>alpha</dt><dd>-1.43%</dd></div><div class='sm'><dt>beta</dt><dd>1.67</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/portfolio/portfolio-72-conditional-drawdown-at-risk" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../portfolio-71-max-drawdown-constrained/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Max-Drawdown-Constrained Portfolio</span></a>
+          <a class='side-navlink' href='../portfolio-73-omega-ratio/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Omega-Ratio Portfolio</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

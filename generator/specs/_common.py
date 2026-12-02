@@ -302,3 +302,85 @@ def _moments(p):
     h = 1.0 / float(p.ppy)
     return mu * h, _covariance(p) * h
 '''
+
+
+# --------------------------------------------------------------------------
+# shared machinery for the portfolio-optimisation models (51-100)
+# --------------------------------------------------------------------------
+
+#: Generic bounded SLSQP solver: minimise ``fun`` over weights with sum(w) = 1.
+QP_SLSQP = r'''
+def _slsqp_weights(fun, jac, K, lower, upper, constraints=(), x0=None):
+    """Solve a bounded weight problem with sum(w) = 1 by SLSQP."""
+    x0 = np.full(K, 1.0 / K) if x0 is None else np.asarray(x0, dtype=float)
+    cons = [{"type": "eq", "fun": lambda w: w.sum() - 1.0, "jac": lambda w: np.ones(K)}]
+    cons = cons + list(constraints)
+    res = minimize(
+        fun, x0, jac=jac, method="SLSQP", bounds=[(lower, upper)] * K,
+        constraints=cons, options={"maxiter": 400, "ftol": 1e-12},
+    )
+    w = res.x if res.success else x0
+    w = np.clip(np.nan_to_num(np.asarray(w, dtype=float), nan=0.0), lower, upper)
+    total = w.sum()
+    return w / total if abs(total) > 1e-12 else np.asarray(x0, dtype=float)
+'''
+
+#: (S, K) sample of one-period asset returns drawn from the one-factor model.
+SCENARIOS = r'''
+def _scenario_returns(p, rng, S):
+    """(S, K) one-period asset returns sampled from the one-factor model."""
+    mu, vols, betas, idio = _asset_inputs(p)
+    h = 1.0 / float(p.ppy)
+    z = rng.standard_normal((S, 1))
+    R = mu[None, :] * h + betas[None, :] * (float(p.factor_vol) * np.sqrt(h)) * z
+    R = R + idio[None, :] * np.sqrt(h) * rng.standard_normal((S, mu.size))
+    return R
+'''
+
+#: (S, T, K) simulated asset paths and a generic model-vs-benchmark Outcome.
+PORT_SIM2 = r'''
+def _asset_paths(p, rng, S):
+    """(S, T, K) per-period returns of the K asset classes on common + idio shocks."""
+    mu, vols, betas, idio = _asset_inputs(p)
+    K = mu.size
+    T = int(p.T)
+    h = 1.0 / float(p.ppy)
+    common = float(p.factor_vol) * np.sqrt(h) * rng.standard_normal((S, T))
+    P = mu[None, None, :] * h + betas[None, None, :] * common[:, :, None]
+    for k in range(K):
+        P[:, :, k] += idio[k] * np.sqrt(h) * rng.standard_normal((S, T))
+    return P
+
+
+def _outcome_paths(p, rng, W, extra=None):
+    """Outcome for static (K,) or per-scenario (S, T, K) weights vs equal-weight benchmark."""
+    P = _asset_paths(p, rng, int(p.n_paths))
+    K = P.shape[2]
+    wb = np.full(K, 1.0 / K)
+    W0 = np.asarray(W, dtype=float)
+    Wb = np.broadcast_to(W0, P.shape) if W0.ndim == 1 else W0
+    r = np.einsum("ijk,ijk->ij", P, Wb)
+    rb = P.mean(axis=2)
+    w0 = W0 if W0.ndim == 1 else W0[0, 0]
+    e = {
+        "expected_return": float(w0 @ _asset_inputs(p)[0]),
+        "portfolio_vol": float(np.sqrt(w0 @ _covariance(p) @ w0)),
+        "active_share": float(np.abs(w0 - wb).sum()),
+    }
+    if extra:
+        e.update({k: float(v) for k, v in extra.items()})
+    return Outcome(r=r.T.copy(), rb=rb.T.copy(), w=np.array(w0, dtype=float), extra=e)
+'''
+
+#: One synthetic (H, K) monthly history used to calibrate signals and filters.
+HISTORY = r'''
+def _history_returns(p, rng, H):
+    """One (H, K) synthetic monthly history drawn from the same one-factor model."""
+    mu, vols, betas, idio = _asset_inputs(p)
+    h = 1.0 / float(p.ppy)
+    common = float(p.factor_vol) * np.sqrt(h) * rng.standard_normal(H)
+    R = mu[None, :] * h + betas[None, :] * common[:, None]
+    for k in range(mu.size):
+        R[:, k] += idio[k] * np.sqrt(h) * rng.standard_normal(H)
+    return R
+'''

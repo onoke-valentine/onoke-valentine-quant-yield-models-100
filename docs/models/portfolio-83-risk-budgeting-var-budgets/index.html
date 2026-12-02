@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risk-Budgeting Portfolio (Variance Budgets) · Model 83 · Quant Yield Models</title>
+  <meta name="description" content="Generalises risk parity to *heterogeneous* risk budgets: each asset class is assigned an explicit share of portfolio variance — here inverse-volatility budgets — and weights solve …">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 83</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 83 of 100 · Portfolio Optimization</p>
+          <h1>Risk-Budgeting Portfolio (Variance Budgets)</h1>
+          <p class="article-slug">portfolio-83-risk-budgeting-var-budgets</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 83 of 100</strong> · <code>Portfolio Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Generalises risk parity to <em>heterogeneous</em> risk budgets: each
+asset class is assigned an explicit share of portfolio variance — here
+inverse-volatility budgets — and weights solve the log-barrier programme
+whose first-order condition delivers exactly those risk contributions.  The
+rule lets a mandate express risk appetite directly in variance terms and its
+risk-adjusted yield is benchmarked against the equal-weighted naive book on
+the same scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Budgets.</strong>  A budget vector <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D41B;</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math></span> with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mrow><mn mathvariant="bold">1</mn></mrow><mrow><mo>&#x022A4;</mo></mrow></msup><mi>&#x1D41B;</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span> assigns asset <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> the share <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>k</mi></msub></mrow></math></span> of
+portfolio variance, i.e. requires the risk contributions
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">C</mi></mrow><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003A3;</mi><mi>&#x1D430;</mi><msub><mo stretchy="false">&#x00029;</mo><mi>k</mi></msub></mrow></math></span> to satisfy
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">C</mi></mrow><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>b</mi><mi>k</mi></msub><mspace width="0.167em" /><msubsup><mi>&#x003C3;</mi><mi>p</mi><mn>2</mn></msubsup></mrow></math></span>.</p>
+<p><strong>Programme.</strong>  The budgeted weights are the normalised solution of</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>min</mo><mrow><mi>&#x1D430;</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></msub><mspace width="0.278em" /><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mspace width="0.167em" /><msup><mi>&#x1D430;</mi><mrow><mo>&#x022A4;</mo></mrow></msup><mi>&#x003A3;</mi><mi>&#x1D430;</mi><mo>&#x02212;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></msubsup><msub><mi>b</mi><mi>k</mi></msub><mi>ln</mi><msub><mi>w</mi><mi>k</mi></msub><mo>&#x0002C;</mo></mrow></math></div>
+<p>whose first-order condition
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A3;</mi><mi>&#x1D430;</mi><mo>&#x0003D;</mo><mi>&#x1D41B;</mi><mo>&#x0002F;</mo><mi>&#x1D430;</mi></mrow></math></span> implies
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003A3;</mi><mi>&#x1D430;</mi><msub><mo stretchy="false">&#x00029;</mo><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>b</mi><mi>k</mi></msub></mrow></math></span> for every <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> — the requested risk budgets,
+up to the common scale fixed by <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mi>k</mi></msub><msub><mi>w</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>.  Equal budgets recover
+equal risk contribution; the default inverse-volatility budgets tilt the
+risk budget towards the low-volatility asset classes, exactly between equal
+weighting and full risk parity.</p>
+<p><strong>Risk-adjusted yield.</strong>  The budgeted weights are held over the horizon and
+the realised Sharpe ratio is compared with the equal-weight benchmark on
+identical shocks.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>mus</code></td>
+<td><code>(0.115, 0.075, 0.095, 0.055, 0.07, 0.048, 0.038, 0.028)</code></td>
+<td>Annual expected return of each asset class.</td>
+</tr>
+<tr>
+<td><code>vols</code></td>
+<td><code>(0.24, 0.26, 0.17, 0.15, 0.12, 0.09, 0.06, 0.045)</code></td>
+<td>Annual volatility of each asset class.</td>
+</tr>
+<tr>
+<td><code>betas</code></td>
+<td><code>(1.25, 1.05, 0.95, 0.8, 0.7, 0.5, 0.3, 0.1)</code></td>
+<td>Loading of each asset class on the common market factor.</td>
+</tr>
+<tr>
+<td><code>factor_vol</code></td>
+<td><code>0.15</code></td>
+<td>Annual volatility of the common market factor.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>4.0</code></td>
+<td>Unused by the rule (kept for harness compatibility).</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.4</code></td>
+<td>Unused by the rule (kept for harness compatibility).</td>
+</tr>
+<tr>
+<td><code>budgets</code></td>
+<td><code>(0.0528, 0.0487, 0.0745, 0.0845, 0.1056, 0.1408, 0.2113, 0.2818)</code></td>
+<td>Share of portfolio variance assigned to each asset class.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Risk-Budgeting Portfolio (Variance Budgets)  [portfolio]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +5.04%    +7.69%    0.656    1.098     -2.24%    -10.91%
+benchmark (equal wt)       +6.25%   +11.20%    0.558    0.914     -4.32%    -16.42%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.098   yield -1.20 bps   vol -3.51 bps
+vs benchmark          : alpha +0.72% p.a.   beta 0.676
+model diagnostics     : active_share=0.521283, budget_error=0.580019, expected_return=0.0514237, portfolio_vol=0.0772562
+hit rate (positive yr): 92.0%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.007231, &quot;ann_vol&quot;: 0.076924, &quot;ann_yield&quot;: 0.050446, &quot;benchmark_ann_vol&quot;: 0.112005, &quot;benchmark_ann_yield&quot;: 0.062469, &quot;benchmark_cvar95&quot;: -0.043247, &quot;benchmark_sharpe&quot;: 0.5577, &quot;beta&quot;: 0.6759, &quot;cvar95&quot;: -0.022426, &quot;family&quot;: &quot;portfolio&quot;, &quot;hit_rate&quot;: 0.92, &quot;index&quot;: 83, &quot;max_drawdown&quot;: -0.109131, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.6558, &quot;sharpe_uplift&quot;: 0.0981, &quot;slug&quot;: &quot;portfolio-83-risk-budgeting-var-budgets&quot;, &quot;sortino&quot;: 1.0981, &quot;title&quot;: &quot;Risk-Budgeting Portfolio (Variance Budgets)&quot;, &quot;x_active_share&quot;: 0.521283, &quot;x_budget_error&quot;: 0.580019, &quot;x_expected_return&quot;: 0.051424, &quot;x_portfolio_vol&quot;: 0.077256}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       5.04%     7.69%    0.656
+    11       4.94%     7.69%    0.642
+    23       4.99%     7.69%    0.649
+    41       4.93%     7.70%    0.640
+    97       5.09%     7.69%    0.661
+mean +/- sd      : 5.00% +/- 0.07%   Sharpe 0.650 +/- 0.009
+
+[sensitivity] factor_vol sweep (n_paths=4000)
+    factor_vol   ann yield   ann vol   Sharpe
+           0.1       5.14%     5.78%    0.889
+          0.15       5.04%     7.69%    0.656
+           0.2       4.90%     9.82%    0.499
+          0.25       4.68%    12.17%    0.384
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+5.04% with a Sharpe ratio of 0.66, against
+6.25% and 0.56 for the benchmark — a
+risk-adjusted uplift of +0.10 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>factor_vol</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>6</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The model is deliberately self-contained: parameters are calibrated to
+plausible but illustrative values, and the benchmark is an equal-weighted
+naive book simulated on exactly the same scenarios, so differences are
+attributable to the model rather than to the scenario draw. Natural
+extensions are: calibrating the parameters to market data, adding
+transaction costs and liquidity haircuts, and re-running the sensitivity
+sweep in <code>run_simulation.py</code> over the region your book actually occupies.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/portfolio/portfolio-83-risk-budgeting-var-budgets/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+5.04%</dd></div><div class='sm'><dt>ann vol</dt><dd>7.69%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.66</dd></div><div class='sm'><dt>Sortino</dt><dd>1.10</dd></div><div class='sm'><dt>CVaR95</dt><dd>-2.24%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-10.91%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.10</dd></div><div class='sm'><dt>hit rate</dt><dd>92.0%</dd></div><div class='sm'><dt>alpha</dt><dd>+0.72%</dd></div><div class='sm'><dt>beta</dt><dd>0.68</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/portfolio/portfolio-83-risk-budgeting-var-budgets" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../portfolio-82-volatility-targeting/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Volatility-Targeting Overlay</span></a>
+          <a class='side-navlink' href='../portfolio-84-cppi/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Constant-Proportion Portfolio Insurance (CPPI)</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>
