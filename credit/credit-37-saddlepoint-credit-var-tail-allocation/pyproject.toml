@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-37-saddlepoint-credit-var-tail-allocation"
+version = "0.1.0"
+description = "Allocates a credit book on a tail-risk budget instead of variance. The portfolio loss is a Bernoulli mixture: defaults are driven by a one-factor Gaussian model with obligor-specific factor loadings, so the cumulant generating function of the loss is a one-dimensional Gauss-Hermite integral with closed-form derivatives. The Lugannani-Rice saddlepoint approximation turns it into tail probabilities and a 99.5% expected shortfall at a fraction of the cost of a Monte Carlo, and that expected shortfall is the risk term of the allocation. The market quotes each obligor at its (possibly stale) ratings-based probability of default times a flat premium, while the model knows both the true Merton probabilities and the tail clustering that the factor loadings imply; the saddlepoint book buys the names whose quotes overstate their default risk, shuns the stale-optimistic names and keeps its 99.5% expected shortfall in check, and is compared with the equal-weighted book on identical simulated scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_37_saddlepoint_credit_var_tail_allocation = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

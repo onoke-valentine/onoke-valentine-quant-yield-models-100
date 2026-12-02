@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-41-jlt-ratings-migration-carry"
+version = "0.1.0"
+description = "Models ten bonds as a continuous-time Markov chain across seven rating classes and default, as in Jarrow, Lando and Turnbull (1997): the generator combines class default intensities with one-notch upgrade and downgrade rates, every name's own default intensities deviate from its class average, and the risk-neutral chain is the actual chain run faster by the risk premium (a deterministic time change). The risk premium is calibrated tranche by tranche so that the risk-neutral survival curve of every name reproduces the survival curve implied by the market's class spreads. The market quotes every bond at its class spread - class default intensity times loss given default times a flat premium - and reprices it at the new class spread whenever it migrates, while the simulation lets names migrate and default through a Gaussian-copula Markov chain. A long-only mean-variance book overweights the names whose within-class intensity is below the class average and underweights the downgrade-prone low classes; the benchmark is the equal-weighted book on identical migration scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_41_jlt_ratings_migration_carry = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

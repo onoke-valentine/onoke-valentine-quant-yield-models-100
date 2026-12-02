@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-94-volatility-targeted-tangency-cash-leg"
+version = "0.1.0"
+description = "Holds the capped maximum-Sharpe (tangency) book of model 54 and scales it to a target volatility using the GARCH forecast of its own ex-ante variance, with the balance in cash and the exposure capped at one. Unlike the long-only volatility targeting of model 68, which can only rotate the book inside the simplex, this rule de-levers when the forecast variance rises and restores the full position when it falls, so the strategy's realised volatility tracks the target. The Sharpe ratio is essentially unchanged - the tangency book has a low beta, so its variance reacts little to the factor state - and the model reports the average and minimum exposure and the volatility of the unscaled tangency book, which is what the target has to be set against."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_94_volatility_targeted_tangency_cash_leg = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

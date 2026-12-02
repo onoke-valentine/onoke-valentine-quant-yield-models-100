@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-credit-44-liquidity-driven-coupon-default"
+version = "0.1.0"
+description = "Prices default risk on the ten-name universe with a liquidity-based structural model in the spirit of Kim, Ramaswamy and Sundaresan: every firm pays the coupon on its debt out of a cash buffer that its assets replenish with a noisy cash flow, and it defaults the moment the buffer is exhausted, even though its assets still exceed its debt; at maturity only the asset value plus whatever buffer is left is available to repay the face value. The model computes each name's default probability by simulating the asset value and the buffer jointly; the market quotes every name from the Merton distance to default, which ignores the liquidity channel altogether. Firms with a coupon burden above their cash generation and a thin buffer are far riskier than their distance to default suggests, while cash-generative firms with large reserves are safer, so the long-only mean-variance book underweights the former and overweights the latter; the benchmark is the equal-weighted book on identical Gaussian-copula scenarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "credit-derivatives", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_credit_44_liquidity_driven_coupon_default = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

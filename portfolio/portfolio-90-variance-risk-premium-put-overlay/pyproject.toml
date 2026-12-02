@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-90-variance-risk-premium-put-overlay"
+version = "0.1.0"
+description = "A signal-driven equity book plus an at-the-money put on the equal-weighted benchmark, bought only when the GARCH forecast of benchmark volatility exceeds the constant implied volatility at which the put is priced. The overlay is the discrete version of a variance-risk-premium trade: when realised variance is predictably above implied, insurance has positive expected value *and* pays off in exactly the states in which the book loses; when implied is above forecast, the premium is a certain loss and no put is bought. The model reports the overlay's P&L in the worst five percent of benchmark months."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_90_variance_risk_premium_put_overlay = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
