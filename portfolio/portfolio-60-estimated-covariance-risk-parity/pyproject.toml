@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-60-estimated-covariance-risk-parity"
+version = "0.1.0"
+description = "Risk parity needs only the covariance matrix, but in practice that matrix is estimated from a finite history. This model estimates Sigma from 60 monthly observations, solves the equal-risk-contribution problem on the estimate, and is evaluated on fresh scenarios from the true process. Because risk parity is a smooth, low-sensitivity function of Sigma, the estimated book keeps almost all of the edge of the oracle risk-parity book over equal weight."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_60_estimated_covariance_risk_parity = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

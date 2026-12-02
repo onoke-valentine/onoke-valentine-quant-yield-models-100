@@ -1,7 +1,7 @@
 # Shot-Noise Default-Intensity Credit Book
 
 **Model 42 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices ten bonds when default is the first jump of a Cox process
 whose intensity is a shot-noise process: a long-run level plus the decaying

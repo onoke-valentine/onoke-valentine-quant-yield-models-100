@@ -1,7 +1,7 @@
 # Jarrow-Turnbull Reduced-Form Intensity Portfolio
 
 **Model 4 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Takes the observed credit spreads as given and inverts the
 Jarrow-Turnbull (1995) reduced-form pricing formula to recover each obligor's

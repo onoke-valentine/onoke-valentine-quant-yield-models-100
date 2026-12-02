@@ -1,7 +1,7 @@
 # PCA-Hedged Credit Carry
 
 **Model 45 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Runs a long/short credit carry book on the ten-name universe and
 hedges it against the principal component of spread changes. The market

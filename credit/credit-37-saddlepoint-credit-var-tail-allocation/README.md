@@ -1,7 +1,7 @@
 # Saddlepoint Credit-VaR Tail-Aware Allocation
 
 **Model 37 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Allocates a credit book on a tail-risk budget instead of variance.
 The portfolio loss is a Bernoulli mixture: defaults are driven by a one-factor

@@ -1,7 +1,7 @@
 # Cox–Ingersoll–Ross Intensity Curves and CDS Relative Value
 
 **Model 27 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Fits a Cox–Ingersoll–Ross default intensity to the 1-year and 3-year CDS
 quotes of every name with the affine survival probability, prices the 5-year

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tail-Risk Put Overlay with Variance-Risk-Premium Timing · Model 90 · Quant Yield Models</title>
+  <meta name="description" content="A signal-driven equity book plus an at-the-money put on the equal-weighted benchmark, bought only when the GARCH forecast of benchmark volatility exceeds the constant implied volat…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 90</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 90 of 100 · Portfolio Optimization</p>
+          <h1>Tail-Risk Put Overlay with Variance-Risk-Premium Timing</h1>
+          <p class="article-slug">portfolio-90-variance-risk-premium-put-overlay</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 90 of 100</strong> · <code>Portfolio Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>A signal-driven equity book plus an at-the-money put on the equal-weighted benchmark, bought only when the GARCH forecast of benchmark volatility exceeds the constant implied volatility at which the put is priced.  The overlay is the discrete version of a variance-risk-premium trade: when realised variance is predictably above implied, insurance has positive expected value <em>and</em> pays off in exactly the states in which the book loses; when implied is above forecast, the premium is a certain loss and no put is bought.  The model reports the overlay's P&amp;L in the worst five percent of benchmark months.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p>Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>b</mi></msub><mo>&#x0003D;</mo><msqrt><mrow><msubsup><mi>w</mi><mi>b</mi><mrow><mo>&#x022A4;</mo></mrow></msubsup><mi>&#x003A3;</mi><msub><mi>w</mi><mi>b</mi></msub></mrow></msqrt></mrow></math></span> be the unconditional benchmark volatility and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mrow><mtext>impl</mtext></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003C0;</mi><mo stretchy="false">&#x00029;</mo><msub><mi>&#x003C3;</mi><mi>b</mi></msub></mrow></math></span> the "
+"constant implied volatility (<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi></mrow></math></span> the variance risk premium).  The forecast volatility for the coming month is "
+"<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover accent="true"><mi>&#x003C3;</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x003C3;</mi><mi>b</mi></msub><msqrt><mrow><msub><mi>q</mi><mi>t</mi></msub></mrow></msqrt></mrow></math></span>, and the put notional per unit of wealth is</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>&#x0003D;</mo><msub><mi>h</mi><mrow><mo>max</mo></mrow></msub><mspace width="0.167em" /><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mo minsize="1.623em" maxsize="1.623em">(</mo><mfrac><mrow><msub><mover accent="true"><mi>&#x003C3;</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mi>&#x003C3;</mi><mrow><mtext>impl</mtext></mrow></msub><mo>&#x02212;</mo><mn>1</mn></mrow><mrow><mi>&#x003BA;</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="0.278em" /><mn>0</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><mn>1</mn><mo minsize="1.623em" maxsize="1.623em">)</mo><mo>&#x000D7;</mo><mi>s</mi><mo>&#x0002C;</mo></mrow></math></div>
+<p>with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BA;</mi></mrow></math></span> the trigger excess and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math></span> the scale.  The put is priced on the forward <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>&#x003BC;</mi><mi>b</mi></msub><mi>h</mi></mrow></math></span> with the Black formula, "
+"<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x0003D;</mo><mi>N</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>F</mi><mi>N</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mi>ln</mi><mi>F</mi><mo>&#x0002B;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msubsup><mi>&#x003C3;</mi><mrow><mtext>impl</mtext></mrow><mn>2</mn></msubsup><mi>h</mi><mo stretchy="false">]</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C3;</mi><mrow><mtext>impl</mtext></mrow></msub><msqrt><mi>h</mi></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>d</mi><mn>1</mn></msub><mo>&#x02212;</mo><msub><mi>&#x003C3;</mi><mrow><mtext>impl</mtext></mrow></msub><msqrt><mi>h</mi></msqrt></mrow></math></span>, and the overlay P&amp;L is "
+"<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mi>t</mi></msub><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mi>r</mi><mrow><mi>b</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>P</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>.  Pricing on the forward removes the benchmark's expected return from the comparison, so with "
+"<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>b</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub><mi>&#x0007E;</mi><mi>&#x1D4A9;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003BC;</mi><mi>b</mi></msub><mi>h</mi><mo>&#x0002C;</mo><msubsup><mover accent="true"><mi>&#x003C3;</mi><mo>&#x0005E;</mo></mover><mi>t</mi><mn>2</mn></msubsup><mi>h</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> the overlay's expected P&amp;L is positive exactly when <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover accent="true"><mi>&#x003C3;</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x0003E;</mo><msub><mi>&#x003C3;</mi><mrow><mtext>impl</mtext></mrow></msub></mrow></math></span> and zero when they are equal; "
+"the put also pays off precisely in the left tail, so the hedging and timing motives point the same way."</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>2000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>36</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>mus</code></td>
+<td><code>(0.115, 0.075, 0.095, 0.055, 0.07, 0.048, 0.038, 0.028)</code></td>
+<td>Annual expected return of each asset class.</td>
+</tr>
+<tr>
+<td><code>vols</code></td>
+<td><code>(0.24, 0.26, 0.17, 0.15, 0.12, 0.09, 0.06, 0.045)</code></td>
+<td>Annual volatility of each asset class.</td>
+</tr>
+<tr>
+<td><code>betas</code></td>
+<td><code>(1.25, 1.05, 0.95, 0.8, 0.7, 0.5, 0.3, 0.1)</code></td>
+<td>Loading of each asset class on the common market factor.</td>
+</tr>
+<tr>
+<td><code>factor_vol</code></td>
+<td><code>0.15</code></td>
+<td>Annual volatility of the common market factor.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>8.0</code></td>
+<td>Mean-variance risk aversion (higher = more diversified).</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.4</code></td>
+<td>Long-only position cap per asset.</td>
+</tr>
+<tr>
+<td><code>drift_persistence</code></td>
+<td><code>0.9</code></td>
+<td>AR(1) persistence of the latent deviation of each asset's expected return from its long-run value.</td>
+</tr>
+<tr>
+<td><code>drift_sd</code></td>
+<td><code>0.04</code></td>
+<td>Cross-sectional standard deviation of the latent expected-return deviation (annual, decimal).</td>
+</tr>
+<tr>
+<td><code>signal_snr</code></td>
+<td><code>1.5</code></td>
+<td>Signal-to-noise ratio of the observable predictor of the latent drift.</td>
+</tr>
+<tr>
+<td><code>garch_alpha</code></td>
+<td><code>0.06</code></td>
+<td>ARCH coefficient of the factor variance recursion.</td>
+</tr>
+<tr>
+<td><code>garch_beta</code></td>
+<td><code>0.88</code></td>
+<td>GARCH coefficient (persistence of the factor variance).</td>
+</tr>
+<tr>
+<td><code>cost_bps</code></td>
+<td><code>0.0</code></td>
+<td>Proportional transaction cost in basis points per unit of turnover (half the L1 change of the book).</td>
+</tr>
+<tr>
+<td><code>implied_vol_premium</code></td>
+<td><code>0.05</code></td>
+<td>Implied volatility of the benchmark put as a multiple of its unconditional volatility (the variance risk premium).</td>
+</tr>
+<tr>
+<td><code>hedge_scale</code></td>
+<td><code>1.0</code></td>
+<td>Notional of the put per unit of wealth when the forecast volatility is <code>hedge_trigger</code> above implied.</td>
+</tr>
+<tr>
+<td><code>hedge_trigger</code></td>
+<td><code>0.25</code></td>
+<td>Excess of forecast over implied volatility at which the hedge reaches <code>hedge_scale</code> notional.</td>
+</tr>
+<tr>
+<td><code>max_hedge</code></td>
+<td><code>1.0</code></td>
+<td>Largest put notional per unit of wealth.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Tail-Risk Put Overlay with Variance-Risk-Premium Timing  [portfolio]
+scenarios: 2000   periods: 36   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +8.22%    +8.66%    0.949    1.741     -2.93%     -8.69%
+benchmark (equal wt)       +6.18%   +11.10%    0.556    0.914     -7.77%    -13.46%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.392   yield +2.04 bps   vol -2.44 bps
+vs benchmark          : alpha +3.70% p.a.   beta 0.695
+model diagnostics     : active_share=0.466121, expected_return=0.0558675, mean_factor_variance=1.00227, mean_hedge_notional=0.0526632, overlay_pnl_annual=0.000786224, overlay_pnl_in_worst_benchmark_months=0.0496864, sharpe_uplift=0.392217
+hit rate (positive yr): 93.2%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.037043, &quot;ann_vol&quot;: 0.086639, &quot;ann_yield&quot;: 0.082186, &quot;benchmark_ann_vol&quot;: 0.111035, &quot;benchmark_ann_yield&quot;: 0.061779, &quot;benchmark_cvar95&quot;: -0.077735, &quot;benchmark_sharpe&quot;: 0.5564, &quot;beta&quot;: 0.6947, &quot;cvar95&quot;: -0.029275, &quot;family&quot;: &quot;portfolio&quot;, &quot;hit_rate&quot;: 0.9315, &quot;index&quot;: 90, &quot;max_drawdown&quot;: -0.086882, &quot;n_paths&quot;: 2000, &quot;n_periods&quot;: 36, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.9486, &quot;sharpe_uplift&quot;: 0.3922, &quot;slug&quot;: &quot;portfolio-90-variance-risk-premium-put-overlay&quot;, &quot;sortino&quot;: 1.741, &quot;title&quot;: &quot;Tail-Risk Put Overlay with Variance-Risk-Premium Timing&quot;, &quot;x_active_share&quot;: 0.466121, &quot;x_expected_return&quot;: 0.055868, &quot;x_mean_factor_variance&quot;: 1.002273, &quot;x_mean_hedge_notional&quot;: 0.052663, &quot;x_overlay_pnl_annual&quot;: 0.000786, &quot;x_overlay_pnl_in_worst_benchmark_months&quot;: 0.049686, &quot;x_sharpe_uplift&quot;: 0.392217}
+
+[robustness] independent seeds (n_paths=2000)
+  seed   ann yield   ann vol   Sharpe
+     7       8.22%     8.66%    0.949
+    11       8.47%     8.73%    0.971
+    23       8.62%     8.68%    0.993
+    41       8.27%     8.66%    0.954
+    97       8.19%     8.63%    0.949
+mean +/- sd      : 8.35% +/- 0.18%   Sharpe 0.963 +/- 0.019
+
+[sensitivity] implied_vol_premium sweep (n_paths=2000)
+implied_vol_premium   ann yield   ann vol   Sharpe
+             0       8.35%     8.40%    0.994
+          0.05       8.20%     8.65%    0.948
+           0.1       8.14%     8.78%    0.927
+          0.15       8.11%     8.84%    0.917
+          0.25       8.10%     8.88%    0.912
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+8.22% with a Sharpe ratio of 0.95, against
+6.18% and 0.56 for the benchmark — a
+risk-adjusted uplift of +0.39 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>implied_vol_premium</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>Protective puts normally cost Sharpe ratio because implied volatility is above realised; this model makes the purchase conditional on a GARCH forecast that is above implied, which in a world of constant implied volatility is a genuine timing signal.  The overlay's P&amp;L in the worst benchmark months is the number to watch: it is the insurance benefit, while the annualised overlay P&amp;L shows whether the timing beat the premium.  The sweep over the implied-volatility premium shows the edge shrinking as puts get more expensive.  Extensions: puts priced on a smile (OTM puts richer), a VIX-like hedge asset instead of a synthetic put, and a notional cap relative to the book's beta.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/portfolio/portfolio-90-variance-risk-premium-put-overlay/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+8.22%</dd></div><div class='sm'><dt>ann vol</dt><dd>8.66%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.95</dd></div><div class='sm'><dt>Sortino</dt><dd>1.74</dd></div><div class='sm'><dt>CVaR95</dt><dd>-2.93%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-8.69%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.39</dd></div><div class='sm'><dt>hit rate</dt><dd>93.2%</dd></div><div class='sm'><dt>alpha</dt><dd>+3.70%</dd></div><div class='sm'><dt>beta</dt><dd>0.69</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/portfolio/portfolio-90-variance-risk-premium-put-overlay" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../portfolio-89-garch-risk-parity/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Risk Parity with a GARCH-Updated Covariance</span></a>
+          <a class='side-navlink' href='../portfolio-91-stop-loss-forecast-reentry/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Stop-Loss Rule with Forecast-Based Re-Entry</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

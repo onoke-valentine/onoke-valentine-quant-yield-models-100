@@ -1,7 +1,7 @@
 # Gaussian-Copula CDO Tranche Portfolio
 
 **Model 8 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices and optimises a portfolio of CDO tranches on the ten-obligor
 basket. The number of defaults under a one-factor Gaussian copula is

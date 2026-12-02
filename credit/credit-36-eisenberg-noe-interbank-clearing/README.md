@@ -1,7 +1,7 @@
 # Eisenberg-Noe Clearing Contagion Credit Portfolio
 
 **Model 36 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices a book of bank bonds with the Eisenberg-Noe (2001) clearing
 mechanism: every bank's external assets are random, its interbank claims are

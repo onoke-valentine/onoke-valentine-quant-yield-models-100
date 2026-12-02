@@ -1,7 +1,7 @@
 # Competing-Risks Default and Prepayment Loan Book
 
 **Model 38 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Values a leveraged-loan book with a competing-risks hazard model:
 every loan is exposed to two exponential clocks, default and prepayment, and

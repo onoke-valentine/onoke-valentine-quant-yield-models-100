@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-91-stop-loss-forecast-reentry"
+version = "0.1.0"
+description = "A signal-driven book protected by a stop-loss: when the strategy's drawdown from its running peak reaches the stop level it moves entirely to cash, and it re-enters only once the drawdown is back below the level and the forecast score of the risky book (the signal projected on the book it would hold) has turned positive. In a world where expected-return deviations are persistent, a loss on the book is itself evidence that the assets held are in a bad state, so stopping out has forecast value - unlike the drawdown rule of model 82, which only scales exposure. The price is transaction costs at both ends and the possibility of missing the rebound."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_91_stop_loss_forecast_reentry = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

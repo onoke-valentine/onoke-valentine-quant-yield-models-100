@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-99-two-factor-correlation-regime-mean-variance"
+version = "0.1.0"
+description = "Adds a second common factor - a growth/credit cycle factor loaded by EM equity, high yield, commodities and REITs - with its own GARCH(1,1) variance, so that the correlations *between* groups of assets move over time instead of only the overall level of risk. The signal-updated mean-variance book is re-solved every month on each scenario's two-factor covariance: when the second factor's variance is high the four sensitive assets become more correlated with each other and the optimiser diversifies away from them, lowering the book's exposure to that factor. The model reports the exposure to each factor and both variance paths."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_99_two_factor_correlation_regime_mean_variance = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

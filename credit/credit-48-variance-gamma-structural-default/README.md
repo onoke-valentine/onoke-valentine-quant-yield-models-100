@@ -1,7 +1,7 @@
 # Variance-Gamma Structural Default
 
 **Model 48 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Runs a structural default model in which asset returns follow a
 variance-gamma Lévy process instead of a geometric Brownian motion. A

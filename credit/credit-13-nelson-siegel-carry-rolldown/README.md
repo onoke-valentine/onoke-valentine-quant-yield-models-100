@@ -1,7 +1,7 @@
 # Nelson-Siegel Credit-Curve Carry and Roll-Down
 
 **Model 13 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Fits a Nelson-Siegel curve to the observed credit spread term structure,
 decomposes the expected return of every maturity into carry plus roll-down

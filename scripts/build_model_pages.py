@@ -43,7 +43,10 @@ DOCS = ROOT / "docs"
 
 FAMILY_LABELS = {"credit": "Credit Derivative Optimization", "portfolio": "Portfolio Optimization"}
 PLANNED = 100
-COLLECTION_URL_RE = re.compile(r"\]\(https://github\.com/onoke-valentine/quant-yield-models-100/?\)")
+#: the collection link in every README (either the historical short name or the repository's real name) → site home
+COLLECTION_URL_RE = re.compile(
+    r"\]\(https://github\.com/onoke-valentine/(?:onoke-valentine-)?quant-yield-models-100/?\)"
+)
 
 
 def repo_url() -> str:

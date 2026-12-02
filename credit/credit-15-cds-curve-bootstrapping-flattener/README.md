@@ -1,7 +1,7 @@
 # CDS Curve Bootstrapping and Flattener Trade
 
 **Model 15 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Bootstraps the piecewise-constant hazard term structure from a CDS
 curve, measures how far each quoted maturity sits from a smooth Nelson-Siegel

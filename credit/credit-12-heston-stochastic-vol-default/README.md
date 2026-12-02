@@ -1,7 +1,7 @@
 # Stochastic-Volatility (Heston) Structural Default Portfolio
 
 **Model 12 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Lets the asset-value variance of every obligor follow a CIR process, as in
 the Heston model. Because the default probability is a convex function of

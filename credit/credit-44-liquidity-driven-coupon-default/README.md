@@ -1,7 +1,7 @@
 # Liquidity-Driven Coupon Default
 
 **Model 44 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices default risk on the ten-name universe with a liquidity-based
 structural model in the spirit of Kim, Ramaswamy and Sundaresan: every
@@ -77,7 +77,7 @@ compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
 | `asset_vols` | `(0.45, 0.38, 0.32, 0.27, 0.25, 0.22, 0.18, 0.15, 0.12, 0.1)` | Asset-value volatility of each obligor. |
 | `leverage` | `(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)` | Debt face value over asset value of each obligor. |
 | `asset_drift` | `0.04` | Drift of the asset-value process. |
-| `horizon` | `1.0` | Model parameter. |
+| `horizon` | `1.0` | Horizon of the Merton default probability, in years. |
 | `lgd` | `0.45` | Loss given default. |
 | `correlation` | `0.18` | One-factor default / asset-return correlation. |
 | `mtm_vol` | `0.03` | Annual volatility of mark-to-market spread noise. |

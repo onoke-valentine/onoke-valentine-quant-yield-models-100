@@ -1,7 +1,7 @@
 # CreditMetrics Migration Fair-Spread Portfolio
 
 **Model 7 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 A CreditMetrics-style portfolio in which risk comes mainly from *rating
 migration*, not just default. Each rating bucket migrates with a Markov chain

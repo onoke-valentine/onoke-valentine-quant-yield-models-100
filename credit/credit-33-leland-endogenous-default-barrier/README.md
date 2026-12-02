@@ -1,7 +1,7 @@
 # Leland Endogenous-Default-Barrier Credit Portfolio
 
 **Model 33 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Uses the Leland (1994) structural model in which the default barrier is
 not a covenant but an optimal decision: equity holders service the perpetual

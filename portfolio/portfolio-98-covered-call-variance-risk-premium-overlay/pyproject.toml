@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-98-covered-call-variance-risk-premium-overlay"
+version = "0.1.0"
+description = "The mirror image of model 90: a signal-driven book that *sells* at-the-money calls on the equal-weighted benchmark when the GARCH forecast of benchmark volatility is below the constant implied volatility, collecting the premium and paying max(r_b, 0). Selling insurance when it is expensive earns the variance risk premium in calm periods and gives it back in rallies; the short call is also a short-delta position that hedges part of the book's benchmark exposure, so the overlay adds the premium to the expected return and lowers the volatility, and the Sharpe ratio rises sharply - the benchmark is Gaussian and implied volatility is constant, so the short calls are never surprised by a fat tail - at the price of a negatively skewed return distribution. The model reports the overlay P&L in the best five percent of benchmark months, where the short calls hurt most."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_98_covered_call_variance_risk_premium_overlay = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -304,83 +304,417 @@ def _moments(p):
 '''
 
 
-# --------------------------------------------------------------------------
-# shared machinery for the portfolio-optimisation models (51-100)
-# --------------------------------------------------------------------------
+#: Capped-simplex projection (shared by the portfolio optimisers).  Projects any
+#: point onto {w : sum w = 1, 0 <= w <= cap}; exact up to the bisection tolerance.
+PORT_PROJECT = r'''
+def _project_capped_simplex(W, cap, iters=48):
+    """Project each row of ``W`` onto {sum w = 1, 0 <= w <= cap}.
 
-#: Generic bounded SLSQP solver: minimise ``fun`` over weights with sum(w) = 1.
-QP_SLSQP = r'''
-def _slsqp_weights(fun, jac, K, lower, upper, constraints=(), x0=None):
-    """Solve a bounded weight problem with sum(w) = 1 by SLSQP."""
-    x0 = np.full(K, 1.0 / K) if x0 is None else np.asarray(x0, dtype=float)
-    cons = [{"type": "eq", "fun": lambda w: w.sum() - 1.0, "jac": lambda w: np.ones(K)}]
-    cons = cons + list(constraints)
-    res = minimize(
-        fun, x0, jac=jac, method="SLSQP", bounds=[(lower, upper)] * K,
-        constraints=cons, options={"maxiter": 400, "ftol": 1e-12},
-    )
-    w = res.x if res.success else x0
-    w = np.clip(np.nan_to_num(np.asarray(w, dtype=float), nan=0.0), lower, upper)
-    total = w.sum()
-    return w / total if abs(total) > 1e-12 else np.asarray(x0, dtype=float)
+    The projection is min(max(v + tau, 0), cap) where tau is the unique root of
+    sum_k min(max(v_k + tau, 0), cap) = 1; the shifted-and-clipped sum increases
+    continuously from 0 (tau = -max v) to K cap (tau = cap - min v), so that
+    interval brackets the root for every row and bisection converges to it.
+    """
+    lo, hi = -W.max(axis=1), cap - W.min(axis=1)
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        s = np.clip(W + mid[:, None], 0.0, cap).sum(axis=1)
+        under = s < 1.0
+        lo, hi = np.where(under, mid, lo), np.where(under, hi, mid)
+    return np.clip(W + (0.5 * (lo + hi))[:, None], 0.0, cap)
 '''
 
-#: (S, K) sample of one-period asset returns drawn from the one-factor model.
-SCENARIOS = r'''
-def _scenario_returns(p, rng, S):
-    """(S, K) one-period asset returns sampled from the one-factor model."""
+#: Single-vector capped long-only mean-variance optimiser (FISTA).  Requires
+#: ``_moments(p) -> (mu, Sigma)`` in per-period units and ``_project_capped_simplex``.
+PORT_MV = r'''
+def optimal_weights(p):
+    """Capped long-only mean-variance weights (accelerated projected gradient).
+
+    Solves max_w w'mu - (gamma/2) w'Sigma w  s.t.  sum w = 1, 0 <= w <= max_weight.
+    With step 1/L, L = gamma * lambda_max(Sigma), the projected-gradient iteration is
+    FISTA (Nesterov-accelerated) and converges at rate O(1/i^2); the final iterate is
+    projected so the returned book is feasible to machine precision.
+    """
+    mu, S = _moments(p)
+    gamma = float(p.risk_aversion)
+    cap = float(p.max_weight)
+    K = mu.size
+    w = np.full(K, 1.0 / K)
+    L = gamma * float(np.linalg.eigvalsh(S).max())
+    t_prev, y = 1.0, w.copy()
+    for _ in range(600):
+        grad = -(mu - gamma * (S @ y))
+        w_new = _project_capped_simplex((y - grad / L)[None, :], cap)[0]
+        if np.abs(w_new - w).max() < 1e-12:
+            w = w_new
+            break
+        t_new = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * t_prev * t_prev))
+        y = w_new + ((t_prev - 1.0) / t_new) * (w_new - w)
+        w, t_prev = w_new, t_new
+    return _project_capped_simplex(w[None, :], cap)[0]
+'''
+
+#: Row-wise capped long-only mean-variance optimiser for many scenario-rows at once.
+#: ``_mv_rows(mu, S, gamma, cap)`` with mu of shape (n, K) returns weights (n, K).
+PORT_MV_ROWS = r'''
+def _mv_rows(mu, S, gamma, cap, iters=80):
+    """Vectorised capped long-only mean-variance: one row of ``mu`` per scenario.
+
+    Projected gradient with step 1/L, L = gamma * lambda_max(S), run for ``iters``
+    iterations on all rows simultaneously; every row is projected onto the capped
+    simplex at every step, so the result is feasible row by row.
+    """
+    n, K = mu.shape
+    W = np.full((n, K), 1.0 / K)
+    L = gamma * float(np.linalg.eigvalsh(S).max())
+    t_prev, Y = 1.0, W.copy()
+    for _ in range(iters):
+        G = -(mu - gamma * (Y @ S))
+        W_new = _project_capped_simplex(Y - G / L, cap)
+        t_new = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * t_prev * t_prev))
+        Y = W_new + ((t_prev - 1.0) / t_new) * (W_new - W)
+        W, t_prev = W_new, t_new
+    return W
+'''
+
+
+#: Dynamic one-factor simulation with a latent, persistent deviation x_t in the annual
+#: expected return of each asset and an observable noisy signal s_t = x_t + noise.
+#: Requires ``_asset_inputs``, ``_covariance``, ``_project_capped_simplex`` and a spec-
+#: specific ``_weights(p, t, hist, signal, w_prev, gamma)`` returning the (K,) book for
+#: every scenario row as an (n, K) array; ``hist`` is the (t, n, K) realised return history,
+#: ``signal`` the (n, K) current signal, ``w_prev`` the (n, K) previous book.
+PORT_DYNAMIC_SIM = r'''
+def _simulate_dynamic(p, rng, weights_fn, signal_fn=None, drift_fn=None):
+    """Shared dynamic simulation: latent drift, observable signal, per-period re-optimisation.
+
+    The annual expected return of asset k in scenario n at period t is mus_k + x_{t,n,k},
+    where x follows the AR(1)  x_t = phi x_{t-1} + sqrt(1 - phi^2) * drift_sd * eps_t.
+    The model observes signal_{t} = x_t + (drift_sd / signal_snr) * eta_t (or the output
+    of ``signal_fn``) and chooses the book *before* the period's shock is realised.  The
+    equal-weighted benchmark is evaluated on the same shocks and the same realised drift.
+    """
     mu, vols, betas, idio = _asset_inputs(p)
+    S = _covariance(p)
+    K = mu.size
+    n, T = int(p.n_paths), int(p.T)
     h = 1.0 / float(p.ppy)
-    z = rng.standard_normal((S, 1))
-    R = mu[None, :] * h + betas[None, :] * (float(p.factor_vol) * np.sqrt(h)) * z
-    R = R + idio[None, :] * np.sqrt(h) * rng.standard_normal((S, mu.size))
-    return R
+    phi = float(getattr(p, "drift_persistence", 0.0))
+    drift_sd = float(getattr(p, "drift_sd", 0.0))
+    L = np.linalg.cholesky(S * h)
+    shocks = rng.standard_normal((T, n, K)) @ L.T
+    eps = rng.standard_normal((T, n, K))
+    eta = rng.standard_normal((T, n, K))
+    wb = np.full(K, 1.0 / K)
+    x = np.zeros((n, K))
+    r = np.zeros((T, n))
+    rb = np.zeros((T, n))
+    hist = np.zeros((T, n, K))
+    w_prev = np.full((n, K), 1.0 / K)
+    realised_drift = np.zeros((T, n, K))
+    for t in range(T):
+        x = phi * x + np.sqrt(1.0 - phi ** 2) * drift_sd * eps[t]
+        if drift_fn is not None:
+            x = drift_fn(p, t, x, rng)
+        if signal_fn is not None:
+            signal = signal_fn(p, t, hist[:t], x, rng)
+        else:
+            signal = x + (drift_sd / float(getattr(p, "signal_snr", 1.0))) * eta[t] if drift_sd > 0 else x
+        realised_drift[t] = (mu + x) * h
+        W = weights_fn(p, t, hist[:t], signal, w_prev)
+        W = _project_capped_simplex(np.asarray(W, dtype=float), float(p.max_weight))
+        r[t] = (shocks[t] * W).sum(axis=1) + (realised_drift[t] * W).sum(axis=1)
+        rb[t] = shocks[t] @ wb + realised_drift[t] @ wb
+        hist[t] = shocks[t] + realised_drift[t]
+        w_prev = W
+    return r, rb, W
+
+
+def _dynamic_outcome(p, r, rb, w, extra):
+    stats = summarize(r, int(p.ppy))
+    bench = summarize(rb, int(p.ppy))
+    mu, *_ = _asset_inputs(p)
+    wb = np.full(mu.size, 1.0 / mu.size)
+    extra = dict(extra)
+    extra.setdefault("active_share", float(np.abs(w - wb).sum()))
+    extra["sharpe_uplift"] = float(stats["sharpe"] - bench["sharpe"])
+    return Outcome(r=r, rb=rb, w=w, extra=extra)
 '''
 
-#: (S, T, K) simulated asset paths and a generic model-vs-benchmark Outcome.
-PORT_SIM2 = r'''
-def _asset_paths(p, rng, S):
-    """(S, T, K) per-period returns of the K asset classes on common + idio shocks."""
+
+#: A finite scenario history drawn from the true process (what the scenario-based models see).
+PORT_HISTORY = r'''
+def _history(p, rng):
+    """A finite history of monthly returns drawn from the true data-generating process."""
+    K = np.asarray(p.vols, dtype=float).size
+    h = 1.0 / float(p.ppy)
+    L = np.linalg.cholesky(_covariance(p) * h)
+    mu = np.asarray(p.mus, dtype=float) * h
+    return mu + rng.standard_normal((int(p.n_scenarios), K)) @ L.T
+'''
+
+#: Standard static simulate(): model book vs equal-weight on identical shocks.  The spec must
+#: define ``optimal_weights(p)`` and ``_diagnostics(p, w) -> dict of scalars``.
+PORT_STATIC_SIM = r'''
+def simulate(p, rng):
+    """Monte-Carlo of the model book and the equal-weighted benchmark on identical asset shocks."""
+    mu, vols, betas, idio = _asset_inputs(p)
+    w = optimal_weights(p)
+    K = mu.size
+    n, T = int(p.n_paths), int(p.T)
+    h = 1.0 / float(p.ppy)
+    wb = np.full(K, 1.0 / K)
+    factor = rng.standard_normal((T, n))
+    common = float(p.factor_vol) * np.sqrt(h) * factor
+    r = (w @ mu) * h + (w @ betas) * common
+    rb = (wb @ mu) * h + (wb @ betas) * common
+    for k in range(K):
+        shock = idio[k] * np.sqrt(h) * rng.standard_normal((T, n))
+        r += w[k] * shock
+        rb += wb[k] * shock
+    stats = summarize(r, int(p.ppy))
+    bench = summarize(rb, int(p.ppy))
+    S = _covariance(p)
+    extra = {
+        "expected_return": float(w @ mu),
+        "portfolio_vol": float(np.sqrt(w @ S @ w)),
+        "active_share": float(np.abs(w - wb).sum()),
+        "effective_n": float(1.0 / np.sum(w ** 2)),
+        "sharpe_uplift": float(stats["sharpe"] - bench["sharpe"]),
+    }
+    extra.update(_diagnostics(p, w))
+    return Outcome(r=r, rb=rb, w=w, extra=extra)
+'''
+
+#: Common documentation fragments for the portfolio universe.
+PORT_CORE_DOC = {k: PORTFOLIO_DOC[k] for k in ("mus", "vols", "betas", "factor_vol", "max_weight")}
+
+
+#: One-factor simulation with a GARCH(1,1) factor variance q_t that is known at the start of
+#: period t (q_t = (1 - a - b) + a f_{t-1}^2 / h + b q_{t-1}, stationary with E[q] = 1).
+#: ``weights_fn(p, t, q, w_prev) -> (n, K)``; benchmark is equal weight on identical shocks.
+PORT_GARCH_SIM = r'''
+def _simulate_garch(p, rng, weights_fn):
+    """Dynamic simulation with a GARCH(1,1) factor variance known at the start of each period.
+
+    Asset returns are r_{t,k} = h mu_k + beta_k F_t + eps_{t,k} with F_t = sigma_F sqrt(q_t h) z_t,
+    and the factor variance multiplier follows q_{t+1} = (1 - a - b) + a z_t^2 + b q_t.  The model
+    observes q_t (a deterministic filter of past factor shocks) before choosing the book.
+    """
     mu, vols, betas, idio = _asset_inputs(p)
     K = mu.size
-    T = int(p.T)
+    n, T = int(p.n_paths), int(p.T)
     h = 1.0 / float(p.ppy)
-    common = float(p.factor_vol) * np.sqrt(h) * rng.standard_normal((S, T))
-    P = mu[None, None, :] * h + betas[None, None, :] * common[:, :, None]
-    for k in range(K):
-        P[:, :, k] += idio[k] * np.sqrt(h) * rng.standard_normal((S, T))
-    return P
-
-
-def _outcome_paths(p, rng, W, extra=None):
-    """Outcome for static (K,) or per-scenario (S, T, K) weights vs equal-weight benchmark."""
-    P = _asset_paths(p, rng, int(p.n_paths))
-    K = P.shape[2]
+    a, b = float(p.garch_alpha), float(p.garch_beta)
+    sigma_f = float(p.factor_vol)
+    bf = betas                                  # asset k loads beta_k on the factor return F_t
+    idio_h = idio * np.sqrt(h)
     wb = np.full(K, 1.0 / K)
-    W0 = np.asarray(W, dtype=float)
-    Wb = np.broadcast_to(W0, P.shape) if W0.ndim == 1 else W0
-    r = np.einsum("ijk,ijk->ij", P, Wb)
-    rb = P.mean(axis=2)
-    w0 = W0 if W0.ndim == 1 else W0[0, 0]
-    e = {
-        "expected_return": float(w0 @ _asset_inputs(p)[0]),
-        "portfolio_vol": float(np.sqrt(w0 @ _covariance(p) @ w0)),
-        "active_share": float(np.abs(w0 - wb).sum()),
-    }
-    if extra:
-        e.update({k: float(v) for k, v in extra.items()})
-    return Outcome(r=r.T.copy(), rb=rb.T.copy(), w=np.array(w0, dtype=float), extra=e)
+    q = np.ones(n)
+    W_prev = np.full((n, K), 1.0 / K)
+    r = np.zeros((T, n))
+    rb = np.zeros((T, n))
+    q_path = np.zeros((T, n))
+    W_path = np.zeros((T, n, K))
+    for t in range(T):
+        W = _project_capped_simplex(np.asarray(weights_fn(p, t, q, W_prev), dtype=float), float(p.max_weight))
+        W_path[t] = W
+        q_path[t] = q
+        z = rng.standard_normal(n)
+        F = sigma_f * np.sqrt(q * h) * z
+        eps = rng.standard_normal((n, K)) * idio_h
+        R = (mu * h)[None, :] + bf[None, :] * F[:, None] + eps
+        r[t] = (R * W).sum(axis=1)
+        rb[t] = R @ wb
+        q = (1.0 - a - b) + a * z ** 2 + b * q
+        W_prev = W
+    return r, rb, W_path, q_path
 '''
 
-#: One synthetic (H, K) monthly history used to calibrate signals and filters.
-HISTORY = r'''
-def _history_returns(p, rng, H):
-    """One (H, K) synthetic monthly history drawn from the same one-factor model."""
+
+#: Dynamic simulation combining the latent-drift signal (see PORT_DYNAMIC_SIM) with a GARCH(1,1)
+#: factor variance q_t (see PORT_GARCH_SIM).  ``weights_fn(p, t, hist, signal, q, w_prev)``.
+PORT_DYNAMIC_GARCH_SIM = r'''
+def _simulate_dynamic_garch(p, rng, weights_fn):
+    """Latent drift + observable signal + GARCH factor variance, re-optimised every period."""
     mu, vols, betas, idio = _asset_inputs(p)
+    K = mu.size
+    n, T = int(p.n_paths), int(p.T)
     h = 1.0 / float(p.ppy)
-    common = float(p.factor_vol) * np.sqrt(h) * rng.standard_normal(H)
-    R = mu[None, :] * h + betas[None, :] * common[:, None]
-    for k in range(mu.size):
-        R[:, k] += idio[k] * np.sqrt(h) * rng.standard_normal(H)
-    return R
+    phi = float(p.drift_persistence)
+    drift_sd = float(p.drift_sd)
+    a, b = float(p.garch_alpha), float(p.garch_beta)
+    sigma_f = float(p.factor_vol)
+    idio_h = idio * np.sqrt(h)
+    wb = np.full(K, 1.0 / K)
+    eps = rng.standard_normal((T, n, K))
+    eta = rng.standard_normal((T, n, K))
+    z = rng.standard_normal((T, n))
+    e_idio = rng.standard_normal((T, n, K))
+    x = np.zeros((n, K))
+    q = np.ones(n)
+    r = np.zeros((T, n))
+    rb = np.zeros((T, n))
+    hist = np.zeros((T, n, K))
+    w_prev = np.full((n, K), 1.0 / K)
+    W_path = np.zeros((T, n, K))
+    q_path = np.zeros((T, n))
+    for t in range(T):
+        x = phi * x + np.sqrt(1.0 - phi ** 2) * drift_sd * eps[t]
+        signal = x + (drift_sd / float(p.signal_snr)) * eta[t]
+        W = _project_capped_simplex(np.asarray(weights_fn(p, t, hist[:t], signal, q, w_prev), dtype=float), float(p.max_weight))
+        W_path[t] = W
+        q_path[t] = q
+        F = sigma_f * np.sqrt(q * h) * z[t]
+        R = (mu + x) * h + betas[None, :] * F[:, None] + e_idio[t] * idio_h
+        r[t] = (R * W).sum(axis=1)
+        rb[t] = R @ wb
+        hist[t] = R
+        q = (1.0 - a - b) + a * z[t] ** 2 + b * q
+        w_prev = W
+    return r, rb, W_path, q_path
+'''
+
+
+#: Wealth-feedback simulation: the book may depend on the strategy's own wealth path (floors,
+#: drawdowns, stop-losses) and pays proportional transaction costs on turnover.
+#: ``weights_fn(p, t, hist, signal, wealth, peak, w_prev) -> (n, K)``.
+PORT_WEALTH_SIM = r'''
+def _simulate_wealth(p, rng, weights_fn):
+    """Latent-drift signal with strategy-wealth feedback and proportional transaction costs.
+
+    wealth_{t} = wealth_{t-1} (1 + r_t - cost_bps * sum_k |w_{t,k} - w_{t-1,k}| / 2); the
+    benchmark pays no costs and is equal-weighted on the same shocks and drift.
+    """
+    mu, vols, betas, idio = _asset_inputs(p)
+    K = mu.size
+    n, T = int(p.n_paths), int(p.T)
+    h = 1.0 / float(p.ppy)
+    phi = float(p.drift_persistence)
+    drift_sd = float(p.drift_sd)
+    cost = float(p.cost_bps) / 1e4
+    S = _covariance(p)
+    L = np.linalg.cholesky(S * h)
+    shocks = rng.standard_normal((T, n, K)) @ L.T
+    eps = rng.standard_normal((T, n, K))
+    eta = rng.standard_normal((T, n, K))
+    wb = np.full(K, 1.0 / K)
+    x = np.zeros((n, K))
+    r = np.zeros((T, n))
+    rb = np.zeros((T, n))
+    turnover = np.zeros((T, n))
+    hist = np.zeros((T, n, K))
+    W_path = np.zeros((T, n, K))
+    wealth_path = np.zeros((T, n))
+    w_prev = np.full((n, K), 1.0 / K)
+    wealth = np.ones(n)
+    peak = np.ones(n)
+    for t in range(T):
+        x = phi * x + np.sqrt(1.0 - phi ** 2) * drift_sd * eps[t]
+        signal = x + (drift_sd / float(p.signal_snr)) * eta[t]
+        W = _project_capped_simplex(np.asarray(weights_fn(p, t, hist[:t], signal, wealth, peak, w_prev), dtype=float), float(p.max_weight))
+        W_path[t] = W
+        turnover[t] = 0.5 * np.abs(W - w_prev).sum(axis=1)
+        R = (mu + x) * h + shocks[t]
+        gross = (R * W).sum(axis=1)
+        r[t] = gross - cost * turnover[t]
+        rb[t] = R @ wb
+        hist[t] = R
+        wealth = wealth * (1.0 + r[t])
+        peak = np.maximum(peak, wealth)
+        wealth_path[t] = wealth
+        w_prev = W
+    return r, rb, W_path, wealth_path, peak, turnover
+'''
+
+
+#: Outcome wrapper for dynamic portfolio simulations (scalars only in ``extra``).
+PORT_WEALTH_SIM_CASH = r'''
+def _simulate_wealth_cash(p, rng, weights_fn):
+    """Latent-drift signal with strategy-wealth feedback, proportional costs and an explicit cash leg.
+
+    Unlike `_simulate_wealth`, the book returned by `weights_fn` is NOT re-projected onto the capped
+    simplex: each rule returns risky weights that already respect the cap and a cash balance
+    1 - exposure, so sum(W) == 1 still holds and cash earns nothing.
+
+    wealth_{t} = wealth_{t-1} (1 + r_t - cost_bps * sum_k |w_{t,k} - w_{t-1,k}| / 2); the
+    benchmark pays no costs and is equal-weighted on the same shocks and drift.
+    """
+    mu, vols, betas, idio = _asset_inputs(p)
+    K = mu.size
+    n, T = int(p.n_paths), int(p.T)
+    h = 1.0 / float(p.ppy)
+    phi = float(p.drift_persistence)
+    drift_sd = float(p.drift_sd)
+    cost = float(p.cost_bps) / 1e4
+    S = _covariance(p)
+    L = np.linalg.cholesky(S * h)
+    shocks = rng.standard_normal((T, n, K)) @ L.T
+    eps = rng.standard_normal((T, n, K))
+    eta = rng.standard_normal((T, n, K))
+    wb = np.full(K, 1.0 / K)
+    x = np.zeros((n, K))
+    r = np.zeros((T, n))
+    rb = np.zeros((T, n))
+    turnover = np.zeros((T, n))
+    hist = np.zeros((T, n, K))
+    W_path = np.zeros((T, n, K))
+    wealth_path = np.zeros((T, n))
+    peak_path = np.zeros((T, n))
+    w_prev = np.full((n, K), 1.0 / K)
+    wealth = np.ones(n)
+    peak = np.ones(n)
+    for t in range(T):
+        x = phi * x + np.sqrt(1.0 - phi ** 2) * drift_sd * eps[t]
+        signal = x + (drift_sd / float(p.signal_snr)) * eta[t]
+        W = np.asarray(weights_fn(p, t, hist[:t], signal, wealth, peak, w_prev), dtype=float)
+        W_path[t] = W
+        turnover[t] = 0.5 * np.abs(W - w_prev).sum(axis=1)
+        R = (mu + x) * h + shocks[t]
+        gross = (R * W).sum(axis=1)
+        r[t] = gross - cost * turnover[t]
+        rb[t] = R @ wb
+        hist[t] = R
+        wealth = wealth * (1.0 + r[t])
+        peak = np.maximum(peak, wealth)
+        wealth_path[t] = wealth
+        peak_path[t] = peak
+        w_prev = W
+    return r, rb, W_path, wealth_path, peak_path, turnover
+'''
+
+
+#: Outcome wrapper for dynamic portfolio simulations (scalars only in ``extra``).
+
+PORT_OUTCOME = r'''
+def _dynamic_outcome(p, r, rb, w, extra):
+    stats = summarize(r, int(p.ppy))
+    bench = summarize(rb, int(p.ppy))
+    mu, *_ = _asset_inputs(p)
+    wb = np.full(mu.size, 1.0 / mu.size)
+    extra = dict(extra)
+    extra.setdefault("active_share", float(np.abs(w - wb).sum()))
+    extra["sharpe_uplift"] = float(stats["sharpe"] - bench["sharpe"])
+    return Outcome(r=r, rb=rb, w=w, extra=extra)
+'''
+
+
+#: Vectorised capped mean-variance with a row-specific one-factor covariance
+#: Sigma_n = q_n sigma_F^2 beta beta' + D (q_n the GARCH variance multiplier of scenario n).
+PORT_MV_ROWS_GARCH = r'''
+def _mv_rows_garch(mu, betas, idio, q, sigma_f, gamma, cap, iters=80):
+    """Vectorised capped long-only mean-variance with scenario-specific covariance
+    Sigma_n = q_n sigma_F^2 beta beta' + D; the row product is O(K) per scenario."""
+    n, K = mu.shape
+    W = np.full((n, K), 1.0 / K)
+    L = gamma * (float(np.max(q)) * sigma_f ** 2 * float(betas @ betas) + float(np.max(idio ** 2)))
+    t_prev, Y = 1.0, W.copy()
+    for _ in range(iters):
+        SW = (q * sigma_f ** 2)[:, None] * (Y @ betas)[:, None] * betas[None, :] + (idio ** 2)[None, :] * Y
+        G = -(mu - gamma * SW)
+        W_new = _project_capped_simplex(Y - G / L, cap)
+        t_new = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * t_prev * t_prev))
+        Y = W_new + ((t_prev - 1.0) / t_new) * (W_new - W)
+        W, t_prev = W_new, t_new
+    return W
 '''

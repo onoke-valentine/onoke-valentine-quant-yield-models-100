@@ -1,7 +1,7 @@
 # Stochastic Recovery: Beta-Distributed Loss Given Default
 
 **Model 30 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices recovery risk explicitly. Each obligor's loss given default is a
 beta variable with its own mean and volatility, so the default loss has a

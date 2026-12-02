@@ -1,7 +1,7 @@
 # First-to-Default Basket Premium Allocation
 
 **Model 24 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Sells first-to-default protection on six overlapping baskets of five
 obligors. The fair premium of every basket is obtained from the survival

@@ -1,7 +1,7 @@
 # CDS–Cash Basis Trades with Ornstein–Uhlenbeck Mean Reversion
 
 **Model 25 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Runs the CDS–cash basis of ten names: buy the cash bond, buy CDS
 protection and earn the asset-swap spread minus the CDS premium while the

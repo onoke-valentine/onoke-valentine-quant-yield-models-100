@@ -24,6 +24,7 @@ LIQ_DOC = {
     **BASE_DOC,
     **{k: CREDIT_DOC[k] for k in ("spreads", "asset_vols", "leverage", "asset_drift", "lgd", "correlation", "mtm_vol")},
     "coupon_rate": "Annual coupon rate on each obligor's debt, in percent of face value.",
+    "horizon": "Horizon of the Merton default probability, in years.",
     "payout_ratio": "Cash the firm generates each year from its assets, in percent of asset value.",
     "cash_buffer": "Cash reserve of each obligor at the start, as a fraction of asset value.",
     "cashflow_vol": "Annual volatility of the firm's cash flow, as a fraction of asset value.",

@@ -1,7 +1,7 @@
 # Kou Jump-Diffusion Structural Default Portfolio
 
 **Model 11 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Adds double-exponential (Kou) jumps to the Merton asset-value process.
 Because a single large downward jump can push an obligor through its debt

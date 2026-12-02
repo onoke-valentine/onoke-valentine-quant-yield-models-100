@@ -1,7 +1,7 @@
 # Markov Regime-Switching Default Probabilities
 
 **Model 29 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Runs a credit book through a two-state Hamilton business cycle: an
 expansion and a downturn regime with their own default probabilities, linked

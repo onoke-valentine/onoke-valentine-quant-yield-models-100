@@ -1,7 +1,7 @@
 # Marshall-Olkin Common-Shock Default Dependence
 
 **Model 31 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Models default dependence with the Marshall-Olkin shock model: every
 name carries an idiosyncratic Poisson default clock, but sector and economy-wide

@@ -26,6 +26,7 @@ CVA_DOC = {
     "cva_lgd": "Loss given default of the bank on counterparty exposure.",
     "correlation": "One-factor correlation of counterparty defaults.",
     "mtm_vol": "Annual volatility of residual mark-to-market noise.",
+    "horizon": "Maturity of the counterparty contracts, in years; the expected exposure is integrated over this horizon.",
     "risk_aversion": "Mean-variance risk aversion.",
     "max_weight": "Long-only position cap per counterparty.",
 }
