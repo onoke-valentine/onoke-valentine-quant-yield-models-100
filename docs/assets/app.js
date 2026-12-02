@@ -45,7 +45,8 @@
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function hexToRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
-  var S_STOPS = [[0.10, "#f87171"], [0.55, "#f5b544"], [1.20, "#34d399"]];
+  /* Sharpe colour scale for white backgrounds: red 0.10 → amber 0.55 → emerald 1.20 */
+  var S_STOPS = [[0.10, "#dc2626"], [0.55, "#d97706"], [1.20, "#059669"]];
   function sharpeColor(s) {
     var t = Math.max(0, Math.min(1.2, s));
     var i = 0;
@@ -74,7 +75,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx: ctx, w: rect.width, h: rect.height };
   }
-  var COLORS = { grid: "#1b2740", tick: "#64748b", axis: "#93a1b5", text: "#e8eef7" };
+  var COLORS = { grid: "#e2e8f0", tick: "#64748b", axis: "#475569", text: "#0f172a", label: "rgba(15, 23, 42, 0.85)" };
 
   /* ── static links & copy ────────────────────────────────────────── */
   function initLinks() {
@@ -184,13 +185,13 @@
     /* benchmark reference line: yield = meanBenchSharpe × vol */
     var slope = QY.summary.meanBenchSharpe || 0;
     ctx.save();
-    ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(245,181,68,0.75)"; ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(180, 83, 9, 0.7)"; ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(X(0), Y(0));
     ctx.lineTo(X(xMax), Y(Math.min(yMax, slope * xMax)));
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = "rgba(245,181,68,0.9)"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+    ctx.fillStyle = "rgba(180, 83, 9, 0.95)"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
     ctx.fillText("mean benchmark Sharpe " + num(slope), M.l + iw - 4, Y(slope * xMax) - 6);
 
     /* points */
@@ -218,7 +219,7 @@
         var tw = ctx.measureText(label).width;
         var lx = p.x + 10;
         if (lx + tw > M.l + iw) lx = p.x - tw - 10;
-        ctx.fillStyle = "rgba(232,238,247,0.85)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillText(label, lx, p.y - 10);
       });
