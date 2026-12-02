@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarrow-Turnbull Reduced-Form Intensity Portfolio · Model 4 · Quant Yield Models</title>
+  <meta name="description" content="Takes the observed credit spreads as given and inverts the Jarrow-Turnbull (1995) reduced-form pricing formula to recover each obligor&#x27;s risk-neutral default intensity, then scales…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 04</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 4 of 100 · Credit Derivative Optimization</p>
+          <h1>Jarrow-Turnbull Reduced-Form Intensity Portfolio</h1>
+          <p class="article-slug">credit-04-jarrow-turnbull-reduced-form</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 4 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Takes the observed credit spreads as given and inverts the
+Jarrow-Turnbull (1995) reduced-form pricing formula to recover each obligor's
+risk-neutral default intensity, then scales it by a per-name risk-premium
+multiple to obtain physical default times. Default times are drawn <em>exactly</em>
+from exponentials with a lognormal frailty, so the model reproduces the observed
+term structure of spreads and only differs from the market in the risk premium
+it assigns to each name.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Reduced-form pricing.</strong> Under the Jarrow-Turnbull recovery-of-par model a
+defaultable zero-coupon bond with recovery <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span> and risk-neutral intensity
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003BB;</mi><mi>k</mi><mrow><mi mathvariant="double-struck">Q</mi></mrow></msubsup></mrow></math></span> is worth</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>r</mi><mi>&#x003C4;</mi></mrow></msup><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mi>&#x003B4;</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B4;</mi><mo stretchy="false">&#x00029;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msubsup><mi>&#x003BB;</mi><mi>k</mi><mrow><mi mathvariant="double-struck">Q</mi></mrow></msubsup><mi>&#x003C4;</mi></mrow></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>r</mi><mo>&#x0002B;</mo><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mi>&#x003C4;</mi></mrow></msup><mo>&#x0002C;</mo></mrow></math></div>
+<p>where <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub></mrow></math></span> is the observed credit spread. Equating the two expressions and
+solving for the intensity gives the <em>spread-implied risk-neutral hazard</em></p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003BB;</mi><mi>k</mi><mrow><mi mathvariant="double-struck">Q</mi></mrow></msubsup><mspace width="0.278em" /><mo>&#x0003D;</mo><mspace width="0.278em" /><mo>&#x02212;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>&#x003C4;</mi></mrow></mfrac><mi>ln</mi><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>s</mi><mi>k</mi></msub><mi>&#x003C4;</mi></mrow></msup><mo>&#x02212;</mo><mi>&#x003B4;</mi></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B4;</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002E;</mo></mrow></math></div>
+<p><strong>Physical default times.</strong> The risk-neutral intensity is scaled by the
+name-specific risk-premium multiple <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>m</mi><mi>k</mi></msub></mrow></math></span> to obtain the physical intensity
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>m</mi><mi>k</mi></msub><msubsup><mi>&#x003BB;</mi><mi>k</mi><mrow><mi mathvariant="double-struck">Q</mi></mrow></msubsup></mrow></math></span>. Default times are drawn exactly from</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mi>&#x0007E;</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">p</mi></mrow><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mspace width="0.167em" /><msup><mi>e</mi><mrow><msub><mi>&#x003C3;</mi><mi>F</mi></msub><msub><mi>Z</mi><mi>n</mi></msub><mo>&#x02212;</mo><msubsup><mi>&#x003C3;</mi><mi>F</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>Z</mi><mi>n</mi></msub><mi>&#x0007E;</mi><mi>N</mi><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>so a scenario-wide lognormal frailty induces default correlation, with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo>&#x02264;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>&#x003C4;</mi></mrow></msup></mrow></math></span> and tail dependence controlled
+by <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>F</mi></msub></mrow></math></span>. Expected loss per period is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>k</mi></msub><mspace width="0.167em" /><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">D</mi></mrow></mrow></math></span> with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>h</mi></mrow></msup></mrow></math></span>.</p>
+<p><strong>Optimisation.</strong> Long-only mean-variance on <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mi>k</mi></msub><mi>h</mi><mo>&#x02212;</mo><msub><mi>p</mi><mi>k</mi></msub><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">D</mi></mrow></mrow></math></span>
+and the frailty-induced covariance
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A3;</mi><mo>&#x0003D;</mo><mi mathvariant="bold">s</mi><msup><mi mathvariant="bold">s</mi><mo>&#x022A4;</mo></msup><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><msup><mi>e</mi><mrow><msubsup><mi>&#x003C3;</mi><mi>F</mi><mn>2</mn></msubsup></mrow></msup><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">&#x00028;</mo><msup><mi mathvariant="bold">s</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msubsup><mi>&#x003C3;</mi><mrow><mtext>mtm</mtext></mrow><mn>2</mn></msubsup><mi>h</mi><mi>I</mi></mrow></math></span>
+with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">D</mi></mrow><msqrt><mrow><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></msqrt></mrow></math></span>.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>spreads</code></td>
+<td><code>(11.0, 8.4, 7.5, 5.2, 4.4, 3.1, 2.0, 1.4, 0.9, 0.6)</code></td>
+<td>Annual credit spread of each obligor, in percent (11.0 = 11%).</td>
+</tr>
+<tr>
+<td><code>asset_vols</code></td>
+<td><code>(0.45, 0.38, 0.32, 0.27, 0.25, 0.22, 0.18, 0.15, 0.12, 0.1)</code></td>
+<td>Asset-value volatility of each obligor.</td>
+</tr>
+<tr>
+<td><code>leverage</code></td>
+<td><code>(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)</code></td>
+<td>Debt face value over asset value of each obligor.</td>
+</tr>
+<tr>
+<td><code>asset_drift</code></td>
+<td><code>0.04</code></td>
+<td>Drift of the asset-value process.</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td><code>1.0</code></td>
+<td>Calibration horizon of the structural model, in years.</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.45</code></td>
+<td>Loss given default.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.18</code></td>
+<td>One-factor default / asset-return correlation.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.03</code></td>
+<td>Annual volatility of mark-to-market spread noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>4.0</code></td>
+<td>Mean-variance risk aversion (higher = more diversified).</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.35</code></td>
+<td>Long-only position cap per obligor.</td>
+</tr>
+<tr>
+<td><code>recovery</code></td>
+<td><code>0.55</code></td>
+<td>Recovery of par in the Jarrow-Turnbull pricing formula.</td>
+</tr>
+<tr>
+<td><code>frailty_vol</code></td>
+<td><code>0.6</code></td>
+<td>Volatility of the lognormal scenario frailty (drives default correlation).</td>
+</tr>
+<tr>
+<td><code>premium_multiple</code></td>
+<td><code>(0.8, 0.98, 0.75, 1.0, 0.45, 1.0, 0.3, 0.99, 0.4, 1.0)</code></td>
+<td>Physical over risk-neutral intensity of each obligor (cheap names below one).</td>
+</tr>
+<tr>
+<td><code>max_renewals</code></td>
+<td><code>3</code></td>
+<td>Maximum number of defaults simulated per obligor over the horizon.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Jarrow-Turnbull Reduced-Form Intensity Portfolio  [credit]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +1.66%    +4.81%    0.344    0.440     -5.87%     -9.16%
+benchmark (equal wt)       +0.82%    +4.85%    0.169    0.210     -6.47%    -10.74%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.176   yield +0.84 bps   vol -0.04 bps
+vs benchmark          : alpha +1.08% p.a.   beta 0.750
+model diagnostics     : EL_annual=0.0216771, UL_annual=0.0441549, hazard_P_weighted=0.0503836, hazard_Q_weighted=0.0906468, spread_carry=0.0392674
+hit rate (positive yr): 76.8%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.010815, &quot;ann_vol&quot;: 0.048097, &quot;ann_yield&quot;: 0.01656, &quot;benchmark_ann_vol&quot;: 0.048494, &quot;benchmark_ann_yield&quot;: 0.008174, &quot;benchmark_cvar95&quot;: -0.064715, &quot;benchmark_sharpe&quot;: 0.1686, &quot;beta&quot;: 0.7502, &quot;cvar95&quot;: -0.05867, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.7678, &quot;index&quot;: 4, &quot;max_drawdown&quot;: -0.091603, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.3443, &quot;sharpe_uplift&quot;: 0.1757, &quot;slug&quot;: &quot;credit-04-jarrow-turnbull-reduced-form&quot;, &quot;sortino&quot;: 0.44, &quot;title&quot;: &quot;Jarrow-Turnbull Reduced-Form Intensity Portfolio&quot;, &quot;x_EL_annual&quot;: 0.021677, &quot;x_UL_annual&quot;: 0.044155, &quot;x_hazard_P_weighted&quot;: 0.050384, &quot;x_hazard_Q_weighted&quot;: 0.090647, &quot;x_spread_carry&quot;: 0.039267}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       1.67%     4.82%    0.347
+    11       1.62%     4.82%    0.336
+    23       1.58%     4.88%    0.323
+    41       1.61%     4.82%    0.335
+    97       1.56%     4.92%    0.317
+mean +/- sd      : 1.61% +/- 0.04%   Sharpe 0.332 +/- 0.012
+
+[sensitivity] frailty_vol sweep (n_paths=4000)
+   frailty_vol   ann yield   ann vol   Sharpe
+           0.3       1.63%     4.89%    0.333
+           0.6       1.67%     4.82%    0.347
+           0.9       1.76%     4.69%    0.375
+           1.2       1.88%     4.49%    0.419
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+1.66% with a Sharpe ratio of 0.34, against
+0.82% and 0.17 for the benchmark — a
+risk-adjusted uplift of +0.18 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>frailty_vol</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>10</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The model is deliberately self-contained: parameters are calibrated to
+plausible but illustrative values, and the benchmark is an equal-weighted
+naive book simulated on exactly the same scenarios, so differences are
+attributable to the model rather than to the scenario draw. Natural
+extensions are: calibrating the parameters to market data, adding
+transaction costs and liquidity haircuts, and re-running the sensitivity
+sweep in <code>run_simulation.py</code> over the region your book actually occupies.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-04-jarrow-turnbull-reduced-form/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+1.66%</dd></div><div class='sm'><dt>ann vol</dt><dd>4.81%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.34</dd></div><div class='sm'><dt>Sortino</dt><dd>0.44</dd></div><div class='sm'><dt>CVaR95</dt><dd>-5.87%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-9.16%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.18</dd></div><div class='sm'><dt>hit rate</dt><dd>76.8%</dd></div><div class='sm'><dt>alpha</dt><dd>+1.08%</dd></div><div class='sm'><dt>beta</dt><dd>0.75</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-04-jarrow-turnbull-reduced-form" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-03-black-cox-first-passage/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Black-Cox First-Passage Credit Portfolio</span></a>
+          <a class='side-navlink' href='../credit-05-cir-stochastic-hazard/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>CIR Stochastic-Hazard Credit Portfolio</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>
