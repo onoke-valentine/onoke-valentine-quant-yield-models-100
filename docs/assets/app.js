@@ -122,8 +122,10 @@
   /* ── hero stats ─────────────────────────────────────────────────── */
   function initStats() {
     var s = QY.summary;
-    var credit = (QY.families || []).filter(function (f) { return f.id === "credit"; })[0];
-    var creditNote = credit && credit.count ? credit.count + " credit models published · portfolio family in progress" : "standalone repositories";
+    var fams = (QY.families || []).filter(function (f) { return f.count > 0; });
+    var creditNote = fams.length
+      ? fams.map(function (f) { return f.count + " " + f.id + " models"; }).join(" · ")
+      : "standalone repositories";
     var cards = [
       { label: "Models published", value: s.published, small: " / " + PLANNED, sub: creditNote, wide: true },
       { label: "Mean ann. yield", value: spct(s.meanYield), sub: "annualised, all models" },
