@@ -3,6 +3,10 @@
    code panels for contrast.                                              */
 
 :root {
+  /* Light-only design: opts the page out of browser "auto dark theme"
+     (Android Chrome / Samsung Internet / chrome://flags#enable-force-dark),
+     which would otherwise invert these white backgrounds. */
+  color-scheme: only light;
   --bg: #ffffff;
   --bg-soft: #f8fafc;
   --panel: #ffffff;
@@ -25,7 +29,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; background: #ffffff; }
 body {
   margin: 0;
   background: var(--bg);

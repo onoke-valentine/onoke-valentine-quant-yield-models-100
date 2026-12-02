@@ -150,10 +150,13 @@ def render_markdown(readme: str, rel_dir: str, repo: str) -> tuple[str, int]:
 
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 "
-    "L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' "
-    "stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E"
+    "%3Crect x='0.5' y='0.5' width='31' height='31' rx='7' fill='%23ffffff' stroke='%23cbd5e1'/%3E"
+    "%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%23059669' stroke-width='2.6' "
+    "stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%230891b2'/%3E%3C/svg%3E"
 )
+# Asset version query: bump when style.css / model.css / app.js change so browsers
+# never reuse a cached copy of an older theme.
+ASSET_VERSION = "4"
 BRAND_SVG = (
     "<svg class=\"brand-mark\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">"
     "<path d=\"M6 24 L13 15 L18 19 L26 7\" fill=\"none\" stroke=\"currentColor\" "
@@ -206,11 +209,13 @@ def render_page(m: dict, prev_m, next_m, body_html: str, repo: str) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#ffffff">
   <title>{html.escape(m['title'])} · Model {m['index']} · Quant Yield Models</title>
   <meta name="description" content="{html.escape(desc or m['title'])}">
   <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="../../assets/style.css">
-  <link rel="stylesheet" href="../../assets/model.css">
+  <link rel="stylesheet" href="../../assets/style.css?v={ASSET_VERSION}">
+  <link rel="stylesheet" href="../../assets/model.css?v={ASSET_VERSION}">
 </head>
 <body>
 <a class="skip-link" href="#article">Skip to the model</a>
