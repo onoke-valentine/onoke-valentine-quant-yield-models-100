@@ -1,7 +1,7 @@
 # Bilateral CVA / DVA Counterparty Portfolio
 
 **Model 17 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Extends the unilateral CVA model to a bilateral valuation: the bank
 charges its counterparties for *their* default risk (CVA) and credits its own
@@ -72,7 +72,7 @@ compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
 | `seed` | `7` | Random seed of the base case (results are reproducible). |
 | `ppy` | `12` | Periods per year used for annualisation. |
 | `T` | `60` | Number of simulated periods (horizon = `T / ppy` years). |
-| `horizon` | `1.0` | Model parameter. |
+| `horizon` | `1.0` | Maturity of the counterparty contracts, in years; the expected exposure is integrated over this horizon. |
 | `counterparty_spreads` | `(3.2, 1.45, 6.8, 2.1, 9.4, 0.95, 4.6, 1.8)` | CDS spread of each counterparty, in percent. |
 | `exposure_vols` | `(0.18, 0.11, 0.25, 0.15, 0.32, 0.07, 0.21, 0.13)` | Annual volatility of the derivative exposure of each counterparty. |
 | `contract_yields` | `(1.85, 1.05, 3.4, 1.4, 4.1, 0.7, 2.3, 1.2)` | Annual fee/carry earned on each counterparty's contract, in percent. |

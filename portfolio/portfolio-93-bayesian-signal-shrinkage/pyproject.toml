@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-93-bayesian-signal-shrinkage"
+version = "0.1.0"
+description = "The signal models 71-77 take the observed predictor at face value. This model does the Bayesian thing first: with a latent drift of known variance observed through noise of known variance, the posterior mean of the drift is the signal shrunk by snr^2 / (1 + snr^2) towards zero, the Wiener filter weight. The mean-variance optimiser then runs on the shrunk forecast. The shrinkage is a one-line change with a clean interpretation - how much of what you see should you believe - and the model reports the Sharpe cost of using the raw signal (over-confidence) by sweeping the shrinkage mode."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_93_bayesian_signal_shrinkage = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,7 +1,7 @@
 # Stochastic-Rate Merton Credit (Shimko-Tejima-Van Deventer)
 
 **Model 34 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices default when the firm's floating-rate debt rolls up at a
 stochastic short rate (Vasicek) instead of a constant one, the

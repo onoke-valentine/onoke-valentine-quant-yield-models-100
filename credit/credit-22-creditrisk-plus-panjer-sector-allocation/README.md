@@ -1,7 +1,7 @@
 # CreditRisk+ Sector Losses with the Panjer Recursion
 
 **Model 22 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Sizes the protection sold on six credit sectors with the CreditRisk+
 actuarial model: defaults are Poisson with gamma-distributed sector default

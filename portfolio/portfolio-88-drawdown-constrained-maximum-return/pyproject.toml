@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-88-drawdown-constrained-maximum-return"
+version = "0.1.0"
+description = "Maximises the expected return subject to a hard limit on the worst peak-to-trough loss observed on a set of training paths - the allocation counterpart of the Calmar ratio and the drawdown-modified VaR of Chekhlov, Kogan and Uryasev. On scenario paths the running peak is a set of linear inequalities in the weights, so the whole problem is a linear program solved with HiGHS. The resulting book cuts the drawdown of the equal-weighted benchmark sharply on fresh paths at the cost of some expected return; tightening the budget trades return for drawdown protection."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_88_drawdown_constrained_maximum_return = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

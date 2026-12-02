@@ -1,7 +1,7 @@
 # Vasicek Single-Factor Economic-Capital Portfolio
 
 **Model 6 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Uses the Vasicek (1987) one-factor credit model in its
 large-homogeneous-portfolio limit, where the whole loss distribution collapses

@@ -1,7 +1,7 @@
 # Frye-Jacobs Systematic Loss-Given-Default Book
 
 **Model 40 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices a book of ten bonds when the loss given default is
 systematic, as in Frye and Jacobs (2012): every name's LGD is a linear

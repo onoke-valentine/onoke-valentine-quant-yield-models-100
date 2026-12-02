@@ -30,6 +30,7 @@ Z_DOC = {
     **BASE_DOC,
     "leverage": "Total liabilities over total assets of each firm (x4, book equity over total liabilities, is its inverse minus one).",
     "x1_working_capital": "Working capital over total assets of each firm (x1).",
+    "lgd": CREDIT_DOC["lgd"],
     "x2_retained_earnings": "Retained earnings over total assets of each firm (x2).",
     "x3_ebit": "Earnings before interest and taxes over total assets of each firm (x3).",
     "x5_sales": "Sales over total assets of each firm (x5).",

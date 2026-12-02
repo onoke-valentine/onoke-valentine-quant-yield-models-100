@@ -314,7 +314,7 @@ def base_case(seed: int, n_paths: int) -> dict:
     return model.evaluate(_params(seed=seed, n_paths=n_paths))
 
 
-def robustness(seeds=(7, 11, 23, 41, 97), n_paths: int = 4000) -> list[tuple[int, float, float, float]]:
+def robustness(seeds=(7, 11, 23, 41, 97), n_paths: int = <<BENCH_N_PATHS>>) -> list[tuple[int, float, float, float]]:
     """Re-run the model on independent seeds to show sampling noise."""
     rows = []
     for seed in seeds:
@@ -333,7 +333,7 @@ def sweep(values, n_paths: int = 4000) -> list[tuple[float, float, float, float]
 
 
 def _print_robustness(rows) -> None:
-    print("\\n[robustness] independent seeds (n_paths=4000)")
+    print("\\n[robustness] independent seeds (n_paths=<<BENCH_N_PATHS>>)")
     print(f"{'seed':>6}{'ann yield':>12}{'ann vol':>10}{'Sharpe':>9}")
     for seed, y, v, s in rows:
         print(f"{seed:>6d}{100 * y:>11.2f}%{100 * v:>9.2f}%{s:>9.3f}")
@@ -344,7 +344,7 @@ def _print_robustness(rows) -> None:
 
 
 def _print_sweep(rows) -> None:
-    print(f"\\n[sensitivity] <<SWEEP_NAME>> sweep (n_paths=4000)")
+    print(f"\\n[sensitivity] <<SWEEP_NAME>> sweep (n_paths=<<BENCH_N_PATHS>>)")
     print(f"{'<<SWEEP_NAME>>':>14}{'ann yield':>12}{'ann vol':>10}{'Sharpe':>9}")
     for value, y, v, s in rows:
         print(f"{value:>14.4g}{100 * y:>11.2f}%{100 * v:>9.2f}%{s:>9.3f}")
@@ -403,7 +403,7 @@ import pytest
 
 import model
 
-SMALL = dict(n_paths=1500)
+SMALL = dict(n_paths=<<TEST_N_PATHS>>)
 
 
 def _run(**overrides) -> dict:
@@ -482,6 +482,22 @@ def test_weights_are_feasible() -> None:
     w = np.asarray(out.w, dtype=float)
     assert np.all(np.isfinite(w))
     assert np.isclose(w.sum(), 1.0, atol=1e-6)
+'''
+
+WEIGHT_TEST_CASH_LEG = '''
+
+def test_weights_are_feasible() -> None:
+    """A cash-blended book: the risky weights are non-negative, within the cap, and sum to the
+    exposure, which lies in (0, 1]; the balance is zero-return cash."""
+    params = model.Params(**{**model.DEFAULTS, **SMALL})
+    out = model.simulate(params, np.random.default_rng(4))
+    assert out.w is not None
+    w = np.asarray(out.w, dtype=float)
+    assert np.all(np.isfinite(w))
+    exposure = float(w.sum())
+    assert 0.0 < exposure <= 1.0 + 1e-9
+    assert np.all(w >= -1e-9)
+    assert np.all(w <= params.max_weight + 1e-9)
 '''
 
 WEIGHT_TEST_HEDGED = '''
@@ -751,7 +767,7 @@ The whole collection is reproducible from this repository:
 ```bash
 python generator/build.py --all          # (re)generate all 100 repositories
 python generator/build.py --catalog      # rebuild this file from generator/results.json
-python scripts/verify_all.py             # re-run every test-suite and simulation
+python scripts/verify_all.py             # re-run every test-suite (add --sim for the simulations)
 python scripts/publish_to_github.py --dry-run   # preview the GitHub publishing plan
 ```
 
@@ -764,7 +780,7 @@ public GitHub repository under `onoke-valentine` using the local `gh` CLI:
 python scripts/publish_to_github.py --dry-run            # show what would happen
 python scripts/publish_to_github.py --family credit      # publish the 50 credit models
 python scripts/publish_to_github.py --family portfolio   # publish the 50 portfolio models
-python scripts/publish_to_github.py --all                # publish everything
+python scripts/publish_to_github.py --update             # re-push repositories that already exist
 ```
 
 ## License
@@ -791,6 +807,12 @@ Each repository contains exactly the same seven artefacts:
 | `pyproject.toml` | Packaging metadata, entry point and pytest configuration. |
 | `LICENSE` | MIT. |
 
+**Live catalogue:** <https://onoke-valentine.github.io/onoke-valentine-quant-yield-models-100/>
+— an interactive GitHub Pages site: sortable benchmark tables, risk/reward
+charts, per-model captured output, and a **published documentation page for
+every model** (its README rendered with the mathematical formulation as native
+MathML). Served from `docs/`.
+
 Start with **[CATALOG.md](CATALOG.md)** — it lists all 100 models with their
 benchmark yield, volatility, Sharpe ratio, 95% CVaR and test status.
 
@@ -800,7 +822,8 @@ benchmark yield, volatility, Sharpe ratio, 95% CVaR and test status.
 credit/        50 repositories: credit-01-merton-distance-to-default ... credit-50-...
 portfolio/     50 repositories: portfolio-51-markowitz-mean-variance ... portfolio-100-...
 generator/     spec registry + templates + builder that produces the 100 repositories
-scripts/       publish_to_github.py, verify_all.py, build_catalog.py
+scripts/       verify_all.py (re-runs every test-suite), publish_to_github.py, build_site_data.py, build_model_pages.py
+docs/          GitHub Pages site (plain HTML/CSS/JS + per-model pages rendered from each README)
 CATALOG.md     master catalogue with benchmark yields for all 100 models
 ```
 
@@ -817,14 +840,23 @@ pytest -q                    # runs the test-suite
 ## Regenerate / verify / publish the whole collection
 
 ```bash
-python generator/build.py --all        # rebuild all 100 repositories from their specs
-python scripts/verify_all.py           # re-run every test-suite and simulation, rewrite CATALOG.md
-python scripts/publish_to_github.py --dry-run   # preview the GitHub publishing plan
-python scripts/publish_to_github.py --all       # publish all 100 as public repos under onoke-valentine
+python generator/build.py --all                 # rebuild all 100 repositories from their specs
+python generator/build.py --catalog             # rewrite CATALOG.md from the stored benchmark results
+python scripts/build_site_data.py               # refresh docs/data.js for the GitHub Pages site
+python scripts/build_model_pages.py               # re-render docs/models/<slug>/ pages from each README (pip install markdown latex2mathml)
+python scripts/verify_all.py                   # re-run every test-suite (add --sim to re-run simulations)
+python scripts/publish_to_github.py --dry-run  # preview the GitHub publishing plan
+python scripts/publish_to_github.py            # publish each repository as its own public repo
+python scripts/publish_to_github.py --update   # re-push repositories that already exist
 ```
 
-`scripts/publish_to_github.py` uses the local, already-authenticated `gh` CLI
-(`gh auth status`) — it never asks for, reads or stores credentials.
+`scripts/verify_all.py` runs `pytest -q` in every repository (two at a time by
+default) and exits with a non-zero status if any suite fails.  Each repository
+directory is self-contained, so `scripts/publish_to_github.py` can publish every
+one of them as a standalone public repository under `onoke-valentine`; it
+accepts `--family credit|portfolio` and `--only N ...` to publish a subset and
+uses the local, already-authenticated `gh` CLI (`gh auth status`) — it never
+asks for, reads or stores credentials.
 
 ## The shared benchmark harness
 

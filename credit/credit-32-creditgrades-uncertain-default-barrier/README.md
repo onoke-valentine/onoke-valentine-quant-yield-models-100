@@ -1,7 +1,7 @@
 # CreditGrades Uncertain-Barrier First-Passage Credit
 
 **Model 32 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices default with the CreditGrades model: the firm value follows a
 geometric Brownian motion and default occurs on the first passage below a

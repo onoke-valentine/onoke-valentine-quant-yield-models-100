@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-96-capped-long-short-mean-variance"
+version = "0.1.0"
+description = "Extends the long-only universe by letting the optimiser sell short each name up to a cap and invest the proceeds, so the gross exposure exceeds the capital. The short leg pays a borrow cost on its notional and the box constraints are handled by the same bisection projection as the capped simplex. Shorting starts exactly where the long-only constraint binds: the names the long-only book holds at zero are sold to finance more of the low-beta, high-Sharpe names, which lowers the book's factor exposure. The gain is small and fragile - every name carries a positive premium, so the long-only book is already close to optimal - and the sweep over the borrow cost shows the short leg disappearing once borrowing costs more than about 15 basis points a year."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_96_capped_long_short_mean_variance = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

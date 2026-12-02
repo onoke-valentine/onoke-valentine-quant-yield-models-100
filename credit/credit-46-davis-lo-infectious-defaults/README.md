@@ -1,7 +1,7 @@
 # Davis-Lo Infectious Defaults
 
 **Model 46 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices a ten-name high-yield bond book when defaults are contagious.
 Obligors sit on a chain; each first defaults on its own one-factor asset

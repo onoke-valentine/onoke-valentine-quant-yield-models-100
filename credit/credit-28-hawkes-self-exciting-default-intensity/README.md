@@ -1,7 +1,7 @@
 # Self-Exciting Default Intensity (Hawkes) and Contagion-Aware Allocation
 
 **Model 28 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Models default contagion with a multivariate Hawkes process: every default
 permanently raises the baseline intensity of the defaulting name and of its

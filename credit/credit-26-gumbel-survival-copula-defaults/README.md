@@ -1,7 +1,7 @@
 # Tail-Dependent Defaults with the Gumbel Survival Copula
 
 **Model 26 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Allocates a default-risky bond book when co-defaults are driven by the
 Gumbel survival copula — an Archimedean copula with explicit upper tail

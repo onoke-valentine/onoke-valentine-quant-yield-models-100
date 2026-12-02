@@ -165,7 +165,8 @@ def main(argv: list[str] | None = None) -> int:
                 "family": (results.get(d.name) or {}).get("family"),
             }
             save_published(published)
-    print(f"published {len(dirs) - failures} of {len(dirs)} repositories ({failures} failures); record in {PUBLISHED.relative_to(ROOT)}")
+    summary = f"published {len(dirs) - failures} of {len(dirs)} repositories ({failures} failures)"
+    print(summary + (" (dry run, nothing written)" if args.dry_run else f"; record in {PUBLISHED.relative_to(ROOT)}"))
     return 1 if failures else 0
 
 

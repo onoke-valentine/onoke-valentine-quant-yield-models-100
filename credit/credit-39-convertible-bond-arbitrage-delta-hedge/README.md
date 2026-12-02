@@ -1,7 +1,7 @@
 # Convertible-Bond Arbitrage with Delta Hedging
 
 **Model 39 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Values ten convertible bonds as a risky straight bond plus a
 conversion-ratio call on the stock (the Merton-Ingersoll decomposition), and

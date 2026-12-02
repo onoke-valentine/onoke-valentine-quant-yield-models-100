@@ -1,7 +1,7 @@
 # CIR Stochastic-Hazard Credit Portfolio
 
 **Model 5 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Models the default intensity of every obligor as an affine function
 of a single Cox-Ingersoll-Ross factor, so credit spreads are stochastic and

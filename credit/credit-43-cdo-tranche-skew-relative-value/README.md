@@ -1,7 +1,7 @@
 # CDO Tranche-Skew Relative Value
 
 **Model 43 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices the four standard tranches (0-3, 3-6, 6-9 and 9-15%) of a
 five-year collateralised debt obligation on an investment-grade ten-name

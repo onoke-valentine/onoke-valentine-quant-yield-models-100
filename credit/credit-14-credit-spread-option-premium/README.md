@@ -1,7 +1,7 @@
 # Credit-Spread Option Premium Harvesting
 
 **Model 14 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 A yield-enhancement model that sells calls on credit spreads across the
 volatility skew. Each option is valued with the Black-76 formula on the spread

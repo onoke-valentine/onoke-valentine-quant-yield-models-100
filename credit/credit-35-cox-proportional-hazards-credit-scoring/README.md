@@ -1,7 +1,7 @@
 # Cox Proportional-Hazards Credit Scoring Portfolio
 
 **Model 35 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Estimates a Cox proportional-hazards credit model on a simulated
 panel of firms with censored default times: the default intensity is a

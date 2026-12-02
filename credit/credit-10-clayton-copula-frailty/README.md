@@ -1,7 +1,7 @@
 # Clayton-Copula Gamma-Frailty Credit Portfolio
 
 **Model 10 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Generates default correlation with an Archimedean Clayton copula
 through its gamma-frailty representation: a single gamma-drawn frailty scales

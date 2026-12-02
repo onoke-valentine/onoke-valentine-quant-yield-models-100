@@ -1,7 +1,7 @@
 # Jarrow-Lando-Turnbull Ratings-Migration Carry Book
 
 **Model 41 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Models ten bonds as a continuous-time Markov chain across seven
 rating classes and default, as in Jarrow, Lando and Turnbull (1997): the

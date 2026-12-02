@@ -31,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 RESULTS_PATH = HERE / "results.json"
-CATALOG_REPO = "quant-yield-models-100"
+CATALOG_REPO = "onoke-valentine-quant-yield-models-100"
 ORG = "onoke-valentine"
 
 sys.path.insert(0, str(HERE))
@@ -160,6 +160,8 @@ def render_files(spec: dict, benchmark_output: str = "", test_count: int = 0) ->
         "DEFAULTS_LIT": format_defaults(spec["defaults"]),
         "SPEC_CODE": spec["code"].strip("\n"),
         "SWEEP_NAME": spec.get("sweep", ("risk_aversion", []))[0],
+        "BENCH_N_PATHS": min(4000, int(spec["defaults"]["n_paths"])) if int(spec["defaults"]["n_paths"]) >= 2000 else 2000,
+        "TEST_N_PATHS": 1500 if int(spec["defaults"]["n_paths"]) >= 4000 else max(500, int(spec["defaults"]["n_paths"]) // 3),
         "SWEEP_VALUES_LIT": repr(list(spec.get("sweep", (None, []))[1])),
         "MATH": spec["math"].strip() + "\n\n" + _carry_doc(),
         "PARAMS_ROWS": params_table(spec["defaults"], spec.get("params_doc", {})),
@@ -174,6 +176,8 @@ def render_files(spec: dict, benchmark_output: str = "", test_count: int = 0) ->
         if spec.get("weights") == "long_short"
         else templates.WEIGHT_TEST_HEDGED
         if spec.get("weights") == "hedged"
+        else templates.WEIGHT_TEST_CASH_LEG
+        if spec.get("weights") == "cash_leg"
         else "",
         "RISK_TEST": templates.RISK_TEST if spec.get("risk_test") else "",
         "EXTRA_TESTS": spec.get("extra_tests", "").strip("\n"),

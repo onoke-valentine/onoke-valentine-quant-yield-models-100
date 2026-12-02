@@ -1,7 +1,7 @@
 # Black-Cox First-Passage Credit Portfolio
 
 **Model 3 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Replaces the Merton 'default only at horizon' assumption with the
 Black-Cox (1976) first-passage model: the obligor defaults the moment its asset

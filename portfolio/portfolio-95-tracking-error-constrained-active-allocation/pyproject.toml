@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qym-portfolio-95-tracking-error-constrained-active-allocation"
+version = "0.1.0"
+description = "The institutional form of the allocation problem: maximise expected return net of a variance penalty subject to a hard cap on the tracking error against the equal-weighted benchmark, which is the mandate under which most active managers operate. The quadratic constraint is handled by a penalty method - the penalty weight is raised until the tracking error is within budget - inside the same capped projected-gradient solver used elsewhere in this collection. Tight budgets reproduce the benchmark; loose ones recover the unconstrained mean-variance book; the sweep shows the active return bought per unit of tracking error."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Onoke Valentine" }]
+keywords = ["quantitative-finance", "portfolio-optimization", "risk-adjusted-yield", "numpy", "scipy", "monte-carlo"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+qym_portfolio_95_tracking_error_constrained_active_allocation = "run_simulation:main"
+
+[tool.setuptools]
+py-modules = ["model", "run_simulation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

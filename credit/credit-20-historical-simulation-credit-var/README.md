@@ -1,7 +1,7 @@
 # Age-Weighted Historical-Simulation Credit VaR
 
 **Model 20 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Replaces the Monte-Carlo copula with a historical simulation: a fixed panel
 of realised credit scenarios (spread moves, migrations and defaults) is

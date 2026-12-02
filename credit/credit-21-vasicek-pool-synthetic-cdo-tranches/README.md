@@ -1,7 +1,7 @@
 # Vasicek Pool Losses and Synthetic CDO Tranche Allocation
 
 **Model 21 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Allocates notional across the tranches of two synthetic collateralised
 debt obligations. Each pool's loss fraction follows the Vasicek

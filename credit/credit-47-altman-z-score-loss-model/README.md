@@ -1,7 +1,7 @@
 # Altman Z'-Score Loss Model
 
 **Model 47 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Prices a ten-firm high-yield book with the Altman Z' score as the
 default model. Each firm's Z' combines five ratios (working capital,
@@ -62,7 +62,7 @@ compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
 | `ppy` | `12` | Periods per year used for annualisation. |
 | `T` | `60` | Number of simulated periods (horizon = `T / ppy` years). |
 | `leverage` | `(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)` | Total liabilities over total assets of each firm (x4, book equity over total liabilities, is its inverse minus one). |
-| `lgd` | `0.45` | Model parameter. |
+| `lgd` | `0.45` | Loss given default. |
 | `correlation` | `0.18` | One-factor default / asset-return correlation. |
 | `mtm_vol` | `0.03` | Annual volatility of mark-to-market spread noise. |
 | `risk_aversion` | `4.0` | Mean-variance risk aversion (higher = more diversified). |

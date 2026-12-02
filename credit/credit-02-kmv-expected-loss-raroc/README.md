@@ -1,7 +1,7 @@
 # KMV Expected-Default-Frequency RAROC Portfolio
 
 **Model 2 of 100** · `Credit Derivative Optimization` · part of the
-[quantitative yield model collection](https://github.com/onoke-valentine/quant-yield-models-100).
+[quantitative yield model collection](https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100).
 
 Uses the KMV/Moody's mapping from distance to default to an *empirical*
 expected default frequency (EDF) instead of the theoretical Merton probability,
