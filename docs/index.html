@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quant Yield Models · mathematical models for risk-adjusted portfolio yield</title>
+  <meta name="description" content="A catalogue of standalone, runnable Python repositories — each a distinct mathematical model for maximising risk-adjusted portfolio yield, benchmarked on one shared simulation harness so every yield is directly comparable.">
+  <meta property="og:title" content="Quant Yield Models — 100 mathematical models for risk-adjusted portfolio yield">
+  <meta property="og:description" content="Credit-derivative and portfolio-optimisation models, each a standalone NumPy/SciPy repository with verified tests and a shared benchmark harness.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#catalogue">Skip to the catalogue</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg>
+      <span>quant-yield-models<em>·100</em></span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#charts">Benchmarks</a>
+      <a href="#catalogue">Catalogue</a>
+      <a href="#harness">Harness</a>
+      <a href="#quickstart">Quickstart</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" id="repoLink" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section class="hero" id="overview">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Credit Derivative Optimization · Portfolio Optimization</p>
+        <h1>Mathematical models for <span class="grad">risk-adjusted</span> portfolio yield</h1>
+        <p class="lede">
+          A collection of standalone, runnable Python repositories — each one a distinct
+          NumPy/SciPy implementation of a credit or portfolio model that answers a single
+          question: <strong>how much yield does the model earn per unit of risk taken?</strong>
+          Every repository reports the same benchmark statistics on the same simulation
+          harness, so the yields are directly comparable.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#catalogue">Browse the catalogue</a>
+          <a class="btn btn-ghost" id="heroRepoLink" href="#" target="_blank" rel="noopener">View on GitHub ↗</a>
+        </div>
+        <ul class="chips" aria-label="Highlights">
+          <li><span id="chipScenarios">Monte-Carlo scenarios</span></li>
+          <li>One shared evaluation harness</li>
+          <li>Pytest suite per repository</li>
+          <li>MIT licensed</li>
+        </ul>
+      </div>
+      <div class="stat-grid" id="statGrid" aria-label="Collection summary"></div>
+    </div>
+  </section>
+
+  <!-- ── Charts ───────────────────────────────────────────── -->
+  <section class="section" id="charts">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Benchmark landscape</h2>
+        <p>Every point is one model’s strategy simulated on its own scenario set and scored by the shared harness. The dashed line is the mean equal-weight benchmark Sharpe — points above it beat the naive book on a risk-adjusted basis.</p>
+      </div>
+      <div class="chart-grid">
+        <article class="card chart-card">
+          <header class="card-head">
+            <h3>Yield vs. volatility</h3>
+            <p class="card-sub">Colour encodes the Sharpe ratio · hover for details · click a point to open the model</p>
+          </header>
+          <div class="chart-frame">
+            <canvas id="scatter" role="img" aria-label="Scatter plot of annualised volatility against annualised yield for every published model"></canvas>
+            <div class="chart-tip" id="scatterTip" hidden></div>
+          </div>
+        </article>
+        <article class="card chart-card">
+          <header class="card-head">
+            <h3>Top 10 by Sharpe ratio</h3>
+            <p class="card-sub">Annualised yield per unit of annualised volatility · click a bar to open the model</p>
+          </header>
+          <div class="chart-frame">
+            <canvas id="bars" role="img" aria-label="Horizontal bar chart of the ten models with the highest Sharpe ratio"></canvas>
+            <div class="chart-tip" id="barsTip" hidden></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Catalogue ────────────────────────────────────────── -->
+  <section class="section" id="catalogue">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The catalogue</h2>
+        <p>All figures are annualised and computed with the identical metric definitions in every repository. <strong>Uplift</strong> is Sharpe(model) − Sharpe(benchmark) on the same scenarios. Click any row for the captured benchmark output.</p>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-controls">
+          <div class="family-chips" id="familyChips" role="tablist" aria-label="Filter by family"></div>
+          <div class="table-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20 L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="search" id="searchInput" placeholder="Search models…" autocomplete="off" aria-label="Search models by title or slug">
+            </label>
+            <span class="count" id="rowCount" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="modelTable">
+            <thead>
+              <tr>
+                <th scope="col" class="col-idx"><button type="button" data-sort="index">#</button></th>
+                <th scope="col" class="col-model"><button type="button" data-sort="title">Model</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="yield">Yield</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="vol">Vol</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="sharpe">Sharpe</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="cvar95">CVaR95</button></th>
+                <th scope="col" class="num"><button type="button" data-sort="uplift">Uplift</button></th>
+                <th scope="col" class="col-src"><span class="sr-only">Source</span></th>
+              </tr>
+            </thead>
+            <tbody id="modelRows"></tbody>
+          </table>
+        </div>
+        <p class="table-foot" id="tableFoot"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Harness ──────────────────────────────────────────── -->
+  <section class="section" id="harness">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>One harness, comparable numbers</h2>
+        <p>All repositories ship the same evaluation harness, so a Sharpe ratio of 0.84 in one model means exactly the same thing as 0.84 in another. The benchmark column in every <code>run_simulation.py</code> is an equal-weighted naive book simulated on the same scenarios.</p>
+      </div>
+      <div class="def-grid">
+        <div class="card def"><h3>ann yield</h3><p>Annualised yield of the strategy, averaged over Monte-Carlo scenarios.</p></div>
+        <div class="card def"><h3>ann vol</h3><p>Annualised volatility of the strategy’s period returns.</p></div>
+        <div class="card def"><h3>Sharpe / Sortino</h3><p>Yield per unit of total volatility and of downside volatility respectively.</p></div>
+        <div class="card def"><h3>VaR95 / CVaR95</h3><p>5th percentile and tail mean of the annualised yield distribution.</p></div>
+        <div class="card def"><h3>MaxDD</h3><p>Expected maximum drawdown of a simulated portfolio path.</p></div>
+        <div class="card def"><h3>alpha / beta</h3><p>Regression of the strategy’s period returns on the benchmark’s period returns.</p></div>
+        <div class="card def"><h3>uplift</h3><p>Sharpe(model) − Sharpe(benchmark): the risk-adjusted edge over the naive book.</p></div>
+        <div class="card def"><h3>hit rate</h3><p>Share of simulated years in which the strategy’s yield is positive.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Quickstart ───────────────────────────────────────── -->
+  <section class="section" id="quickstart">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Run one in under a minute</h2>
+        <p>Each repository is completely standalone — three dependencies, one command, one printed benchmark table.</p>
+      </div>
+      <div class="qs-grid">
+        <article class="card qs">
+          <header class="card-head"><h3>Run a model</h3></header>
+          <div class="code"><button class="copy" type="button" data-copy>Copy</button><pre><code id="qsRun"></code></pre></div>
+        </article>
+        <article class="card qs">
+          <header class="card-head"><h3>Regenerate &amp; verify</h3></header>
+          <div class="code"><button class="copy" type="button" data-copy>Copy</button><pre><code id="qsVerify"></code></pre></div>
+        </article>
+        <article class="card qs qs-artifacts">
+          <header class="card-head"><h3>Every repository ships</h3></header>
+          <ul class="artifacts">
+            <li><code>model.py</code><span>a distinct NumPy/SciPy implementation</span></li>
+            <li><code>run_simulation.py</code><span>benchmark, robustness &amp; sensitivity</span></li>
+            <li><code>tests/test_model.py</code><span>verified pytest suite</span></li>
+            <li><code>README.md</code><span>mathematical formulation &amp; results</span></li>
+            <li><code>requirements.txt</code> <code>pyproject.toml</code> <code>LICENSE</code><span>numpy · scipy · pytest, MIT</span></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a id="footRepo" href="#" target="_blank" rel="noopener">GitHub</a>
+      <a id="footCatalog" href="#" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="#catalogue">Catalogue</a>
+      <a href="#top">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+
+<dialog class="modal" id="modelModal" aria-labelledby="modalTitle">
+  <div class="modal-inner">
+    <header class="modal-head">
+      <div>
+        <p class="modal-meta" id="modalMeta"></p>
+        <h2 id="modalTitle"></h2>
+        <p class="modal-blurb" id="modalBlurb"></p>
+      </div>
+      <button class="modal-close" type="button" id="modalClose" aria-label="Close">✕</button>
+    </header>
+    <div class="modal-metrics" id="modalMetrics"></div>
+    <h3 class="modal-sub">Captured benchmark output</h3>
+    <pre class="modal-output" id="modalOutput"></pre>
+    <footer class="modal-foot">
+      <a class="btn btn-primary btn-sm" id="modalSource" href="#" target="_blank" rel="noopener">Open source on GitHub ↗</a>
+      <span class="modal-note" id="modalNote"></span>
+    </footer>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
