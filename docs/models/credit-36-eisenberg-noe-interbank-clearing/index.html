@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eisenberg-Noe Clearing Contagion Credit Portfolio · Model 36 · Quant Yield Models</title>
+  <meta name="description" content="Prices a book of bank bonds with the Eisenberg-Noe (2001) clearing mechanism: every bank&#x27;s external assets are random, its interbank claims are contractual, and the clearing paymen…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 36</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 36 of 100 · Credit Derivative Optimization</p>
+          <h1>Eisenberg-Noe Clearing Contagion Credit Portfolio</h1>
+          <p class="article-slug">credit-36-eisenberg-noe-interbank-clearing</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 36 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Prices a book of bank bonds with the Eisenberg-Noe (2001) clearing
+mechanism: every bank's external assets are random, its interbank claims are
+contractual, and the clearing payment vector is the fixed point of
+p = min(nominal, external assets + relative-liability matrix times p), so a
+bank defaults when even its inflows cannot cover its obligations and its
+creditors recover the cleared fraction. Fire-sale shocks to external assets
+trigger cascades that the stand-alone PD x LGD rule the market uses cannot
+see. The model's expected loss and loss covariance come from the clearing
+simulation; the mean-variance book underweights the cascade-exposed banks and
+is benchmarked against equal weights on the same clearing scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Clearing vector.</strong> Banks <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mo>&#x02026;</mo><mo>&#x0002C;</mo><mi>N</mi></mrow></math></span> owe nominal <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub></mrow></math></span>; <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span> is what
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></span> owes <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A0;</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>L</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0002F;</mo><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>j</mi></msub></mrow></math></span> is the relative-liability matrix
+(column sums below one, the remainder being senior claims). With external
+assets <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub></mrow></math></span> the clearing payments are the fixed point of</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mo>min</mo><mo minsize="1.623em" maxsize="1.623em">(</mo><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>e</mi><mi>i</mi></msub><mo>&#x0002B;</mo><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>&#x003A0;</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>p</mi><mi>j</mi></msub><mo minsize="1.623em" maxsize="1.623em">)</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mo>&#x02026;</mo><mo>&#x0002C;</mo><mi>N</mi><mo>&#x0002C;</mo></mrow></math></div>
+<p>computed by iterating the monotone map from <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span> (Eisenberg-Noe's
+fictitious-default algorithm, which converges to the minimal fixed point).
+Bank <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> defaults when <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0003C;</mo><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub></mrow></math></span> and its creditors recover <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub></mrow></math></span>;
+the loss on its bonds is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02212;</mo><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub></mrow></math></span>.</p>
+<p><strong>External assets.</strong> <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub><mspace width="0.167em" /><msup><mi>e</mi><mrow><msub><mi>&#x003C3;</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mi>Z</mi><mo>&#x0002B;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>&#x003BB;</mi><mn>2</mn></msup></mrow></msqrt><msub><mi>&#x003B5;</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msubsup><mi>&#x003C3;</mi><mi>i</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><mspace width="0.167em" /><msub><mi>S</mi><mi>i</mi></msub></mrow></math></span>,
+with a common factor <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi></mrow></math></span>, idiosyncratic <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B5;</mi><mi>i</mi></msub></mrow></math></span> and a severe shock
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mn>0.25</mn></mrow></math></span> with probability <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow></math></span> (else 1). A stand-alone bank defaults when
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>&#x0003C;</mo><msub><mi>g</mi><mi>i</mi></msub><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>&#x003A0;</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span>; marginally the log
+asset value is normal, so</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><msubsup><mi>D</mi><mi>i</mi><mrow><mi>s</mi><mi>o</mi><mi>l</mi><mi>o</mi></mrow></msubsup><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>&#x003A6;</mi><mo minsize="1.623em" maxsize="1.623em">(</mo><mfrac><mrow><mi>ln</mi><mo stretchy="false">&#x00028;</mo><msub><mi>g</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msubsup><mi>&#x003C3;</mi><mi>i</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>2</mn></mrow><mrow><msub><mi>&#x003C3;</mi><mi>i</mi></msub></mrow></mfrac><mo minsize="1.623em" maxsize="1.623em">)</mo><mo>&#x0002B;</mo><msub><mi>q</mi><mi>i</mi></msub><mspace width="0.167em" /><mi>&#x003A6;</mi><mo minsize="1.623em" maxsize="1.623em">(</mo><mfrac><mrow><mi>ln</mi><mo stretchy="false">&#x00028;</mo><msub><mi>g</mi><mi>i</mi></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>0.25</mn><mspace width="0.167em" /><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msubsup><mi>&#x003C3;</mi><mi>i</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>2</mn></mrow><mrow><msub><mi>&#x003C3;</mi><mi>i</mi></msub></mrow></mfrac><mo minsize="1.623em" maxsize="1.623em">)</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p><strong>Mispricing.</strong> The market quotes <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x003B4;</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msub><mspace width="0.167em" /><mi>P</mi><msubsup><mi>D</mi><mi>i</mi><mrow><mi>s</mi><mi>o</mi><mi>l</mi><mi>o</mi></mrow></msubsup><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003C0;</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>p</mi><mi>p</mi><mi>y</mi></mrow></math></span>,
+the standardised PD-times-LGD rule. The model's expected loss
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mover><mi>p</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>i</mi></msub><mo stretchy="false">]</mo></mrow></math></span> and the loss covariance are computed from the
+clearing simulation, which embeds the cascades and the endogenous (typically
+shallow) recoveries.</p>
+<p><strong>Allocation.</strong> Long-only mean-variance on quarterly clearing dates; the
+equal-weighted benchmark is cleared on exactly the same external-asset draws.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>8000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>4</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>20</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>nominal</code></td>
+<td><code>(1.0, 1.2, 0.9, 1.5, 1.1, 1.3, 0.8, 1.0)</code></td>
+<td>Nominal obligations of every bank at the clearing date (unit-free scale).</td>
+</tr>
+<tr>
+<td><code>exposure_matrix</code></td>
+<td><code>((0.0, 0.05, 0.1, 0.1, 0.05, 0.1, 0.05, 0.05), (0.05, 0.0, 0.05, 0.5, 0.05, 0.05, 0.05, 0.05), (0.1, 0.05, 0.0, 0.1, 0.1, 0.1, 0.05, 0.05), (0.05, 0.05, 0.05, 0.0, 0.05, 0.05, 0.05, 0.05), (0.1, 0.05, 0.1, 0.05, 0.0, 0.1, 0.05, 0.05), (0.05, 0.05, 0.05, 0.05, 0.05, 0.0, 0.05, 0.05), (0.05, 0.05, 0.05, 0.05, 0.1, 0.4, 0.0, 0.1), (0.05, 0.05, 0.05, 0.05, 0.1, 0.4, 0.1, 0.0))</code></td>
+<td>Row i, column j: fraction of bank j's nominal obligations owed to bank i (the interbank network).</td>
+</tr>
+<tr>
+<td><code>external_asset_ratio</code></td>
+<td><code>(0.7174, 0.9954, 0.5678, 0.5187, 0.7083, 0.1732, 0.6063, 0.8303)</code></td>
+<td>Expected external (non-interbank) assets of every bank as a fraction of its nominal obligations.</td>
+</tr>
+<tr>
+<td><code>asset_vol</code></td>
+<td><code>(0.15, 0.18, 0.1, 0.22, 0.12, 0.2, 0.15, 0.18)</code></td>
+<td>Volatility of the lognormal external-asset value of every bank over the clearing horizon.</td>
+</tr>
+<tr>
+<td><code>factor_loading</code></td>
+<td><code>0.7</code></td>
+<td>Loading of every bank's external assets on the common systematic factor.</td>
+</tr>
+<tr>
+<td><code>shock_probability</code></td>
+<td><code>(0.005, 0.01, 0.005, 0.03, 0.005, 0.02, 0.01, 0.01)</code></td>
+<td>Probability of a severe (fire-sale) external-asset shock for every bank.</td>
+</tr>
+<tr>
+<td><code>shock_severity</code></td>
+<td><code>0.25</code></td>
+<td>Multiplier applied to external assets in a severe shock.</td>
+</tr>
+<tr>
+<td><code>market_lgd</code></td>
+<td><code>0.12</code></td>
+<td>Loss given default the market applies to its stand-alone probability of default.</td>
+</tr>
+<tr>
+<td><code>risk_premium</code></td>
+<td><code>1.0</code></td>
+<td>Spread premium over the market's expected loss that the quotes carry.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.01</code></td>
+<td>Annual volatility of the mark-to-market noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>6.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.35</code></td>
+<td>Long-only position cap per name.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Eisenberg-Noe Clearing Contagion Credit Portfolio  [credit]
+scenarios: 8000   periods: 20   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +2.08%    +2.99%    0.696    0.909     -1.81%     -5.07%
+benchmark (equal wt)       +1.27%    +2.43%    0.521    0.684     -1.88%     -4.21%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.175   yield +0.81 bps   vol +0.55 bps
+vs benchmark          : alpha +0.86% p.a.   beta 0.966
+model diagnostics     : EL_annual=0.0180469, PD_weighted=0.215588, cascade_uplift=0.238235, spread_carry=0.0394145, systemic_default_probability=0.023125
+hit rate (positive yr): 89.3%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.008626, &quot;ann_vol&quot;: 0.029862, &quot;ann_yield&quot;: 0.020775, &quot;benchmark_ann_vol&quot;: 0.024319, &quot;benchmark_ann_yield&quot;: 0.012663, &quot;benchmark_cvar95&quot;: -0.01879, &quot;benchmark_sharpe&quot;: 0.5207, &quot;beta&quot;: 0.9657, &quot;cvar95&quot;: -0.018096, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.8935, &quot;index&quot;: 36, &quot;max_drawdown&quot;: -0.050719, &quot;n_paths&quot;: 8000, &quot;n_periods&quot;: 20, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.6957, &quot;sharpe_uplift&quot;: 0.175, &quot;slug&quot;: &quot;credit-36-eisenberg-noe-interbank-clearing&quot;, &quot;sortino&quot;: 0.909, &quot;title&quot;: &quot;Eisenberg-Noe Clearing Contagion Credit Portfolio&quot;, &quot;x_EL_annual&quot;: 0.018047, &quot;x_PD_weighted&quot;: 0.215588, &quot;x_cascade_uplift&quot;: 0.238235, &quot;x_spread_carry&quot;: 0.039414, &quot;x_systemic_default_probability&quot;: 0.023125}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       2.11%     2.95%    0.715
+    11       2.09%     2.98%    0.702
+    23       2.08%     2.96%    0.704
+    41       2.07%     2.97%    0.697
+    97       2.08%     2.97%    0.700
+mean +/- sd      : 2.09% +/- 0.01%   Sharpe 0.704 +/- 0.007
+
+[sensitivity] factor_loading sweep (n_paths=4000)
+factor_loading   ann yield   ann vol   Sharpe
+           0.3       2.19%     2.85%    0.767
+           0.5       2.16%     2.88%    0.753
+           0.7       2.11%     2.95%    0.715
+           0.9       1.96%     3.16%    0.619
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+2.08% with a Sharpe ratio of 0.70, against
+1.27% and 0.52 for the benchmark — a
+risk-adjusted uplift of +0.17 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>factor_loading</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>12</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The network (8 banks, two concentrated clusters around the
+fire-sale-prone debtors 3 and 5) and the fire-sale shocks are stylised;
+calibrating the exposure matrix to regulatory interbank data and the shock
+distribution to stress-test scenarios is the natural extension. Clearing is
+quarterly (ppy = 4) because the Eisenberg-Noe mechanism prices a single
+settlement date.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-36-eisenberg-noe-interbank-clearing/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+2.08%</dd></div><div class='sm'><dt>ann vol</dt><dd>2.99%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.70</dd></div><div class='sm'><dt>Sortino</dt><dd>0.91</dd></div><div class='sm'><dt>CVaR95</dt><dd>-1.81%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-5.07%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.17</dd></div><div class='sm'><dt>hit rate</dt><dd>89.3%</dd></div><div class='sm'><dt>alpha</dt><dd>+0.86%</dd></div><div class='sm'><dt>beta</dt><dd>0.97</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-36-eisenberg-noe-interbank-clearing" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-35-cox-proportional-hazards-credit-scoring/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Cox Proportional-Hazards Credit Scoring Portfolio</span></a>
+          <a class='side-navlink' href='../credit-37-saddlepoint-credit-var-tail-allocation/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Saddlepoint Credit-VaR Tail-Aware Allocation</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

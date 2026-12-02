@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>First-to-Default Basket Premium Allocation · Model 24 · Quant Yield Models</title>
+  <meta name="description" content="Sells first-to-default protection on six overlapping baskets of five obligors. The fair premium of every basket is obtained from the survival function of the minimum of the obligor…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 24</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 24 of 100 · Credit Derivative Optimization</p>
+          <h1>First-to-Default Basket Premium Allocation</h1>
+          <p class="article-slug">credit-24-first-to-default-basket-premium</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 24 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Sells first-to-default protection on six overlapping baskets of five
+obligors. The fair premium of every basket is obtained from the survival
+function of the minimum of the obligors' default times under a one-factor
+Gaussian copula (Gauss–Hermite quadrature); quoted premiums are the fair
+value times a basket-specific multiple. The model concentrates on the baskets
+whose premium most exceeds the expected first-default loss per unit of
+risk, accounting for the obligors the baskets share.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>First-to-default survival.</strong> Obligor <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> defaults at <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mi>k</mi></msub></mrow></math></span> with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi mathvariant="double-struck">P</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C4;</mi><mi>k</mi></msub><mo>&#x0003E;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>t</mi></mrow></msup></mrow></math></span>, the intensity being implied
+by the CDS spread through the recovery-of-par relation. Under the one-factor
+Gaussian copula the asset shocks are <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msqrt><mi>&#x003C1;</mi></msqrt><mspace width="0.167em" /><mi>Z</mi><mo>&#x0002B;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt><mspace width="0.167em" /><msub><mi>&#x003F5;</mi><mi>k</mi></msub></mrow></math></span>
+and, conditional on <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi></mrow></math></span>, the default times are independent, so the survival
+function of the basket's first default is</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi mathvariant="double-struck">E</mi><mi>Z</mi></msub><mo minsize="1.623em" maxsize="1.623em">[</mo><msub><mo>&#x0220F;</mo><mrow><mi>k</mi><mo>&#x02208;</mo><mi>B</mi></mrow></msub><mi>&#x003A6;</mi><mo minsize="1.623em" maxsize="1.623em">(</mo><mfrac><mrow><msup><mi>&#x003A6;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x00028;</mo><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msqrt><mi>&#x003C1;</mi></msqrt><mspace width="0.167em" /><mi>Z</mi></mrow><mrow><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt></mrow></mfrac><mo minsize="1.623em" maxsize="1.623em">)</mo><mo minsize="1.623em" maxsize="1.623em">]</mo><mspace width="0.278em" /><mo>&#x02248;</mo><mspace width="0.278em" /><msub><mo>&#x02211;</mo><mi>n</mi></msub><msub><mi>&#x003C9;</mi><mi>n</mi></msub><msub><mo>&#x0220F;</mo><mrow><mi>k</mi><mo>&#x02208;</mo><mi>B</mi></mrow></msub><mi>&#x003A6;</mi><mo minsize="1.623em" maxsize="1.623em">(</mo><mfrac><mrow><msup><mi>&#x003A6;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x00028;</mo><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msqrt><mi>&#x003C1;</mi></msqrt><mspace width="0.167em" /><msub><mi>z</mi><mi>n</mi></msub></mrow><mrow><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow></msqrt></mrow></mfrac><mo minsize="1.623em" maxsize="1.623em">)</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p>a Gauss–Hermite sum.</p>
+<p><strong>Fair premium.</strong> The protection seller receives <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>B</mi></msub></mrow></math></span> per year while the
+basket is alive and pays <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span> at the first default. Equating the premium
+and default legs over the discretised horizon,</p>
+<div class='math-display'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>s</mi><mi>B</mi><mrow><mtext>fair</mtext></mrow></msubsup><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003B4;</mi><mspace width="0.167em" /><mo minsize="1.2em" maxsize="1.2em">(</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>Q</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><mo minsize="1.2em" maxsize="1.2em">)</mo></mrow><mrow><mi>h</mi><msubsup><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><msub><mi>Q</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>t</mi><mrow><mi>j</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mtext>quoted&#x000A0;</mtext><msub><mi>s</mi><mi>B</mi></msub><mo>&#x0003D;</mo><msub><mi>m</mi><mi>B</mi></msub><mspace width="0.167em" /><msubsup><mi>s</mi><mi>B</mi><mrow><mtext>fair</mtext></mrow></msubsup></mrow></math></div>
+<p>with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>m</mi><mi>B</mi></msub></mrow></math></span> the basket's market multiple. Because <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>B</mi></msub><mo>&#x02264;</mo><msub><mi>Q</mi><mi>k</mi></msub></mrow></math></span> for every member,
+the basket premium is at least the fair single-name premium of each of its
+obligors. The expected annual return of the basket is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>B</mi></msub><msub><mi>D</mi><mi>B</mi></msub><mo>&#x02212;</mo><mi>&#x003B4;</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>Q</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>T</mi></mrow></math></span> where <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>B</mi></msub><mo>&#x0003D;</mo><mi>h</mi><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>Q</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>t</mi><mrow><mi>j</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>T</mi></mrow></math></span> is the
+expected fraction of the horizon during which the premium is earned.</p>
+<p><strong>Allocation.</strong> The baskets share obligors, so their first-default events are
+strongly dependent through the common factor. Their loss covariance is
+evaluated with a fixed-seed simulation of the copula default times and the
+book is allocated by long-only mean-variance. The benchmark simulation draws
+the same default times and realises the premium while alive and the loss at
+the first default, so the expected simulated loss equals the model value.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>1</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>3</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>obligor_spreads</code></td>
+<td><code>(3.2, 1.45, 6.8, 2.1, 9.4, 0.95, 4.6, 1.8, 7.5, 2.6)</code></td>
+<td>CDS spread of each obligor, in percent.</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.55</code></td>
+<td>Loss given default paid on the first default.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.25</code></td>
+<td>Asset correlation of the Gaussian copula linking the obligors.</td>
+</tr>
+<tr>
+<td><code>baskets</code></td>
+<td><code>((0, 1, 2, 3, 4), (5, 6, 7, 8, 9), (0, 2, 4, 6, 8), (1, 3, 5, 7, 9), (0, 1, 5, 6, 7), (2, 3, 4, 8, 9))</code></td>
+<td>Obligors (indices) of each first-to-default basket.</td>
+</tr>
+<tr>
+<td><code>premium_multiple</code></td>
+<td><code>(1.3, 0.9, 1.6, 0.85, 1.45, 1.0)</code></td>
+<td>Quoted premium of each basket as a multiple of its model fair premium.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.005</code></td>
+<td>Annual volatility of the mark-to-market noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>8.0</code></td>
+<td>Mean-variance risk aversion.</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.4</code></td>
+<td>Long-only position cap per basket.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">First-to-Default Basket Premium Allocation  [credit]
+scenarios: 10000   periods: 3   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +3.18%   +10.33%    0.308    0.481    -14.12%     -6.95%
+benchmark (equal wt)       +1.40%   +10.99%    0.128    0.176    -14.57%     -8.35%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.180   yield +1.78 bps   vol -0.66 bps
+vs benchmark          : alpha +1.84% p.a.   beta 0.944
+model diagnostics     : expected_first_default_loss_weighted=0.09556, fair_premium_weighted=0.12894, premium_duration_weighted=0.781746, quoted_premium_weighted=0.184552
+hit rate (positive yr): 59.6%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.018405, &quot;ann_vol&quot;: 0.103322, &quot;ann_yield&quot;: 0.031798, &quot;benchmark_ann_vol&quot;: 0.109918, &quot;benchmark_ann_yield&quot;: 0.014026, &quot;benchmark_cvar95&quot;: -0.145724, &quot;benchmark_sharpe&quot;: 0.1276, &quot;beta&quot;: 0.9442, &quot;cvar95&quot;: -0.141229, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.596, &quot;index&quot;: 24, &quot;max_drawdown&quot;: -0.069506, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 3, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.3078, &quot;sharpe_uplift&quot;: 0.1801, &quot;slug&quot;: &quot;credit-24-first-to-default-basket-premium&quot;, &quot;sortino&quot;: 0.4808, &quot;title&quot;: &quot;First-to-Default Basket Premium Allocation&quot;, &quot;x_expected_first_default_loss_weighted&quot;: 0.09556, &quot;x_fair_premium_weighted&quot;: 0.12894, &quot;x_premium_duration_weighted&quot;: 0.781746, &quot;x_quoted_premium_weighted&quot;: 0.184552}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       3.10%    10.23%    0.303
+    11       3.36%    10.21%    0.329
+    23       3.39%    10.32%    0.328
+    41       3.21%    10.22%    0.314
+    97       3.35%    10.19%    0.329
+mean +/- sd      : 3.28% +/- 0.12%   Sharpe 0.321 +/- 0.012
+
+[sensitivity] correlation sweep (n_paths=4000)
+   correlation   ann yield   ann vol   Sharpe
+          0.05       3.84%    10.74%    0.357
+          0.25       3.10%    10.23%    0.303
+          0.45       2.44%     9.57%    0.255
+           0.7       1.90%     8.36%    0.227
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+3.18% with a Sharpe ratio of 0.31, against
+1.40% and 0.13 for the benchmark — a
+risk-adjusted uplift of +0.18 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>correlation</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>First-to-default baskets are priced off the same obligor curves as the
+single-name CDS, so the model's edge comes entirely from the basket multiples:
+rich baskets are sold, cheap ones avoided. Default times are drawn once per
+scenario (static copula), which is exact for a terminal-time basket.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-24-first-to-default-basket-premium/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+3.18%</dd></div><div class='sm'><dt>ann vol</dt><dd>10.33%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.31</dd></div><div class='sm'><dt>Sortino</dt><dd>0.48</dd></div><div class='sm'><dt>CVaR95</dt><dd>-14.12%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-6.95%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.18</dd></div><div class='sm'><dt>hit rate</dt><dd>59.6%</dd></div><div class='sm'><dt>alpha</dt><dd>+1.84%</dd></div><div class='sm'><dt>beta</dt><dd>0.94</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-24-first-to-default-basket-premium" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-23-creditportfolioview-macro-linked-pd/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>CreditPortfolioView: Macro-Linked Default Probabilities</span></a>
+          <a class='side-navlink' href='../credit-25-cds-cash-basis-ornstein-uhlenbeck/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>CDS–Cash Basis Trades with Ornstein–Uhlenbeck Mean Reversion</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

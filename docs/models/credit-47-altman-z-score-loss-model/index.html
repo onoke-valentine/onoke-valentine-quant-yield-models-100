@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altman Z&#x27;-Score Loss Model · Model 47 · Quant Yield Models</title>
+  <meta name="description" content="Prices a ten-firm high-yield book with the Altman Z&#x27; score as the default model. Each firm&#x27;s Z&#x27; combines five ratios (working capital, retained earnings, EBIT and sales over assets…">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 22 L13 14 L18 18 L25 8' fill='none' stroke='%2334d399' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.4' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/model.css">
+</head>
+<body>
+<a class="skip-link" href="#article">Skip to the model</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L13 15 L18 19 L26 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="7" r="2.6" fill="currentColor"/></svg><span>quant-yield-models<em>·100</em></span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../../#overview">Overview</a>
+      <a href="../../#charts">Benchmarks</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="../../#harness">Harness</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="model-main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Home</a><span class="crumb-sep">/</span>
+      <a href="../../#catalogue">Catalogue</a><span class="crumb-sep">/</span>
+      <span class="crumb-here">Model 47</span>
+    </nav>
+
+    <div class="model-layout">
+      <article class="article" id="article">
+        <header class="article-head">
+          <p class="eyebrow">Model 47 of 100 · Credit Derivative Optimization</p>
+          <h1>Altman Z&#x27;-Score Loss Model</h1>
+          <p class="article-slug">credit-47-altman-z-score-loss-model</p>
+        </header>
+        <div class="article-body">
+<p><strong>Model 47 of 100</strong> · <code>Credit Derivative Optimization</code> · part of the
+<a href="../../">quantitative yield model collection</a>.</p>
+<p>Prices a ten-firm high-yield book with the Altman Z' score as the
+default model. Each firm's Z' combines five ratios (working capital,
+retained earnings, EBIT and sales over assets, book equity over
+liabilities) with the published private-firm weights, and a logistic
+mapping turns the score into a one-year default probability. The market,
+rating-style, prices every firm on leverage alone, so its probability is
+the best linear function of one ratio and is wrong name by name wherever
+the other four carry information: firms with strong earnings and
+liquidity but high leverage are overcharged, firms with weak ones and
+moderate leverage are undercharged. Defaults follow a one-factor Gaussian
+copula on the Z' probabilities, and the long-only mean-variance book is
+built on them. The benchmark is the equal-weighted book on the same
+scenarios.</p>
+<p>This is a complete, standalone, runnable repository. It answers one question:
+<strong>how much yield does the structure earn per unit of risk taken?</strong>
+<code>run_simulation.py</code> prints the annualised yield, annualised volatility,
+Sharpe and Sortino ratios, 95% CVaR and expected maximum drawdown of the model
+strategy <em>and</em> of a naive equal-weighted benchmark, so the risk-adjusted uplift
+is visible in a single table.</p>
+<h2>Mathematical formulation</h2>
+<p><strong>Score.</strong> <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>Z</mi><mi>k</mi><mi>&#x02032;</mi></msubsup><mo>&#x0003D;</mo><mn>0.717</mn><mspace width="0.167em" /><msub><mi>x</mi><mrow><mn>1</mn><mi>k</mi></mrow></msub><mo>&#x0002B;</mo><mn>0.847</mn><mspace width="0.167em" /><msub><mi>x</mi><mrow><mn>2</mn><mi>k</mi></mrow></msub><mo>&#x0002B;</mo><mn>3.107</mn><mspace width="0.167em" /><msub><mi>x</mi><mrow><mn>3</mn><mi>k</mi></mrow></msub><mo>&#x0002B;</mo><mn>0.420</mn><mspace width="0.167em" /><msub><mi>x</mi><mrow><mn>4</mn><mi>k</mi></mrow></msub><mo>&#x0002B;</mo><mn>0.998</mn><mspace width="0.167em" /><msub><mi>x</mi><mrow><mn>5</mn><mi>k</mi></mrow></msub></mrow></math></span> with
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mrow><mn>4</mn><mi>k</mi></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>&#x02113;</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>&#x02113;</mi><mi>k</mi></msub></mrow></math></span> the book-equity-to-liabilities ratio implied by leverage <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02113;</mi><mi>k</mi></msub></mrow></math></span>.</p>
+<p><strong>Default probability.</strong> <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow><mspace width="0.167em" /><msub><mi>P</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>a</mi><mo>&#x0002B;</mo><mi>b</mi><mspace width="0.167em" /><msubsup><mi>Z</mi><mi>k</mi><mi>&#x02032;</mi></msubsup></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math></span>, anchored so that <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><msup><mi>Z</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mn>1.8</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>7</mn><mi>&#x00025;</mi></mrow></math></span>.</p>
+<p><strong>Market.</strong> The market regresses <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow><mspace width="0.167em" /><msub><mi>P</mi><mi>k</mi></msub></mrow></math></span> on <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mrow><mn>4</mn><mi>k</mi></mrow></msub></mrow></math></span> alone and quotes every name at
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>&#x003B4;</mi><mspace width="0.167em" /><msubsup><mover accent="true"><mi>P</mi><mo>&#x0005E;</mo></mover><mi>k</mi><mrow><mi>m</mi><mi>k</mi><mi>t</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003C0;</mi><mo stretchy="false">&#x00029;</mo><msub><mi>m</mi><mi>k</mi></msub></mrow></math></span>; the leverage-only line is right on average and misses
+every name whose other ratios move its score.</p>
+<p><strong>Returns and allocation.</strong> The bond earns <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>k</mi></msub><mi>h</mi></mrow></math></span> per period and loses <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span> on default with
+per-period probability <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>h</mi></mrow></msup></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>P</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>: <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mi>k</mi></msub><mi>h</mi><mo>&#x02212;</mo><mi>&#x003B4;</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mi>k</mi></msub><mi>h</mi></mrow></msup><mo stretchy="false">&#x00029;</mo></mrow></math></span>.
+Defaults follow a one-factor Gaussian copula with correlation <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi></mrow></math></span> on those probabilities; the
+covariance stacks its default covariance with mark-to-market noise. Long-only mean-variance with a
+position cap; the benchmark is the equal-weighted book on the same scenarios.</p>
+<p><strong>How the risk-adjusted yield is computed.</strong>  Let <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> be the return of
+the model strategy in period <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> of scenario <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub></mrow></math></span> the return
+of the equal-weighted benchmark on the <em>same</em> scenario.  With <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mtext>ppy</mtext></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> periods, the annualised yield of a scenario is
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mtext>ppy</mtext><mo>&#x0002F;</mo><mi>T</mi></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> and the
+reported statistics are
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">]</mo></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msqrt><mrow><mtext>ppy</mtext></mrow></msqrt><mspace width="0.167em" /><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>&#x000B7;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>,
+<span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mover><mi>y</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0002F;</mo><mi>&#x003C3;</mi></mrow></math></span>, <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn></mrow></msub><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02223;</mo><msub><mi>y</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>q</mi><mrow><mn>05</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>
+and <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><msub><mo>min</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mo>max</mo><mrow><mi>s</mi><mo>&#x02264;</mo><mi>t</mi></mrow></msub><msub><mi>P</mi><mi>s</mi></msub><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span> with <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow></math></span> the
+compounded path.  The headline risk-adjusted yield is the Sharpe ratio, and the
+<em>uplift</em> is <span class='math-inline'><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>model</mtext></mrow></msub><mo>&#x02212;</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi></mrow><mrow><mtext>benchmark</mtext></mrow></msub></mrow></math></span>.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td><code>10000</code></td>
+<td>Number of Monte-Carlo scenarios.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>7</code></td>
+<td>Random seed of the base case (results are reproducible).</td>
+</tr>
+<tr>
+<td><code>ppy</code></td>
+<td><code>12</code></td>
+<td>Periods per year used for annualisation.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td><code>60</code></td>
+<td>Number of simulated periods (horizon = <code>T / ppy</code> years).</td>
+</tr>
+<tr>
+<td><code>leverage</code></td>
+<td><code>(0.54, 0.66, 0.66, 0.71, 0.67, 0.73, 0.72, 0.77, 0.78, 0.83)</code></td>
+<td>Total liabilities over total assets of each firm (x4, book equity over total liabilities, is its inverse minus one).</td>
+</tr>
+<tr>
+<td><code>lgd</code></td>
+<td><code>0.45</code></td>
+<td>Model parameter.</td>
+</tr>
+<tr>
+<td><code>correlation</code></td>
+<td><code>0.18</code></td>
+<td>One-factor default / asset-return correlation.</td>
+</tr>
+<tr>
+<td><code>mtm_vol</code></td>
+<td><code>0.03</code></td>
+<td>Annual volatility of mark-to-market spread noise.</td>
+</tr>
+<tr>
+<td><code>risk_aversion</code></td>
+<td><code>4.0</code></td>
+<td>Mean-variance risk aversion (higher = more diversified).</td>
+</tr>
+<tr>
+<td><code>max_weight</code></td>
+<td><code>0.35</code></td>
+<td>Long-only position cap per obligor.</td>
+</tr>
+<tr>
+<td><code>x1_working_capital</code></td>
+<td><code>(0.12, 0.05, 0.18, 0.08, 0.02, 0.15, -0.02, 0.1, 0.04, 0.2)</code></td>
+<td>Working capital over total assets of each firm (x1).</td>
+</tr>
+<tr>
+<td><code>x2_retained_earnings</code></td>
+<td><code>(0.15, 0.05, 0.2, 0.0, -0.05, 0.12, 0.08, 0.18, 0.02, 0.25)</code></td>
+<td>Retained earnings over total assets of each firm (x2).</td>
+</tr>
+<tr>
+<td><code>x3_ebit</code></td>
+<td><code>(0.05, 0.04, 0.055, 0.045, 0.035, 0.05, 0.045, 0.05, 0.04, 0.06)</code></td>
+<td>Earnings before interest and taxes over total assets of each firm (x3).</td>
+</tr>
+<tr>
+<td><code>x5_sales</code></td>
+<td><code>(0.9, 0.6, 1.2, 0.5, 0.4, 1.0, 0.8, 1.1, 0.7, 1.3)</code></td>
+<td>Sales over total assets of each firm (x5).</td>
+</tr>
+<tr>
+<td><code>z_weights</code></td>
+<td><code>(0.717, 0.847, 3.107, 0.42, 0.998)</code></td>
+<td>Altman Z' coefficients of (x1, x2, x3, x4, x5) for private firms.</td>
+</tr>
+<tr>
+<td><code>logit_slope</code></td>
+<td><code>-1.674</code></td>
+<td>Slope of the logit of the default probability on the Z' score (negative: a higher score is safer).</td>
+</tr>
+<tr>
+<td><code>logit_scale</code></td>
+<td><code>1.0</code></td>
+<td>Multiplier of the logit slope (a steeper mapping widens the gap between the Z' model and the leverage-only market).</td>
+</tr>
+<tr>
+<td><code>pd_anchor_z</code></td>
+<td><code>1.8</code></td>
+<td>Z' score at which the mapping is anchored.</td>
+</tr>
+<tr>
+<td><code>pd_anchor</code></td>
+<td><code>0.07</code></td>
+<td>Default probability at the anchor score.</td>
+</tr>
+<tr>
+<td><code>market_pd_multiple</code></td>
+<td><code>(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)</code></td>
+<td>Name-specific error the market adds to its leverage-based default probability (above 1 = quoted too wide).</td>
+</tr>
+<tr>
+<td><code>risk_premium</code></td>
+<td><code>0.5</code></td>
+<td>Risk premium the market adds to its expected loss.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<pre><code class="language-bash">python -m venv .venv &amp;&amp; source .venv/bin/activate    # optional
+pip install -r requirements.txt
+python run_simulation.py        # base case + robustness + sensitivity sweep
+pytest -q                       # run the test-suite
+</code></pre>
+<p>Requires Python 3.9+ with NumPy and SciPy only.</p>
+<h2>Benchmark output</h2>
+<p>Captured verbatim from <code>python run_simulation.py</code> (seed <code>7</code>, deterministic):</p>
+<pre><code class="language-text">Altman Z'-Score Loss Model  [credit]
+scenarios: 10000   periods: 60   seed: 7
+
+                        ann yield   ann vol   Sharpe  Sortino     CVaR95      MaxDD
+-----------------------------------------------------------------------------------
+model strategy             +6.31%    +6.39%    0.988    1.240     -2.01%    -10.96%
+benchmark (equal wt)       +1.20%    +7.12%    0.169    0.199     -6.33%    -14.90%
+-----------------------------------------------------------------------------------
+risk-adjusted uplift  : Sharpe +0.819   yield +5.11 bps   vol -0.73 bps
+vs benchmark          : alpha +5.61% p.a.   beta 0.525
+model diagnostics     : EL_annual=0.0326966, PD_ratio_spread=5.60847, PD_weighted_market=0.142575, PD_weighted_z=0.0696813, spread_carry=0.0962382
+hit rate (positive yr): 95.1%
+BENCHMARK_JSON {&quot;alpha&quot;: 0.056103, &quot;ann_vol&quot;: 0.063943, &quot;ann_yield&quot;: 0.063146, &quot;benchmark_ann_vol&quot;: 0.071233, &quot;benchmark_ann_yield&quot;: 0.012031, &quot;benchmark_cvar95&quot;: -0.063304, &quot;benchmark_sharpe&quot;: 0.1689, &quot;beta&quot;: 0.525, &quot;cvar95&quot;: -0.020134, &quot;family&quot;: &quot;credit&quot;, &quot;hit_rate&quot;: 0.9513, &quot;index&quot;: 47, &quot;max_drawdown&quot;: -0.109638, &quot;n_paths&quot;: 10000, &quot;n_periods&quot;: 60, &quot;seed&quot;: 7, &quot;sharpe&quot;: 0.9875, &quot;sharpe_uplift&quot;: 0.8186, &quot;slug&quot;: &quot;credit-47-altman-z-score-loss-model&quot;, &quot;sortino&quot;: 1.24, &quot;title&quot;: &quot;Altman Z'-Score Loss Model&quot;, &quot;x_EL_annual&quot;: 0.032697, &quot;x_PD_ratio_spread&quot;: 5.608467, &quot;x_PD_weighted_market&quot;: 0.142575, &quot;x_PD_weighted_z&quot;: 0.069681, &quot;x_spread_carry&quot;: 0.096238}
+
+[robustness] independent seeds (n_paths=4000)
+  seed   ann yield   ann vol   Sharpe
+     7       6.37%     6.37%    1.001
+    11       6.34%     6.37%    0.995
+    23       6.40%     6.33%    1.010
+    41       6.37%     6.36%    1.002
+    97       6.34%     6.38%    0.994
+mean +/- sd      : 6.36% +/- 0.02%   Sharpe 1.000 +/- 0.006
+
+[sensitivity] logit_scale sweep (n_paths=4000)
+   logit_scale   ann yield   ann vol   Sharpe
+           0.5       3.42%     6.27%    0.546
+             1       6.37%     6.37%    1.001
+           1.5      10.40%     6.40%    1.625
+             2      15.61%     6.47%    2.411
+</code></pre>
+<h3>Reading the benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ann yield</code></td>
+<td>Annualised yield of the strategy, averaged over all scenarios.</td>
+</tr>
+<tr>
+<td><code>ann vol</code></td>
+<td>Annualised volatility of the period returns.</td>
+</tr>
+<tr>
+<td><code>Sharpe</code></td>
+<td>Yield per unit of volatility — the headline risk-adjusted yield.</td>
+</tr>
+<tr>
+<td><code>Sortino</code></td>
+<td>Yield per unit of <em>downside</em> volatility.</td>
+</tr>
+<tr>
+<td><code>CVaR95</code></td>
+<td>Expected annualised yield in the worst 5% of scenarios.</td>
+</tr>
+<tr>
+<td><code>MaxDD</code></td>
+<td>Expected maximum peak-to-trough drawdown of a scenario path.</td>
+</tr>
+<tr>
+<td><code>alpha</code> / <code>beta</code></td>
+<td>Annualised intercept and slope of the strategy's period returns regressed on the benchmark.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline result: the model strategy earns an annualised yield of
+6.31% with a Sharpe ratio of 0.99, against
+1.20% and 0.17 for the benchmark — a
+risk-adjusted uplift of +0.82 Sharpe points.</strong></p>
+<p>The robustness block re-runs the model on five independent seeds to show the
+Monte-Carlo sampling error of the estimate, and the sensitivity block sweeps
+the model's key knob (<code>logit_scale</code>) to show how the yield/risk trade-off
+moves.</p>
+<h2>Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model.py</code></td>
+<td>The model: parameters, <code>simulate()</code> with the model-specific mathematics, and the shared risk-adjusted yield harness.</td>
+</tr>
+<tr>
+<td><code>run_simulation.py</code></td>
+<td>Executable driver: base case, multi-seed robustness, one-way sensitivity sweep.</td>
+</tr>
+<tr>
+<td><code>tests/test_model.py</code></td>
+<td><code>11</code> pytest tests covering reproducibility, finiteness, feasibility and model-specific behaviour.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Runtime and test dependencies (NumPy, SciPy, pytest).</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>Packaging metadata and pytest configuration.</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>MIT.</td>
+</tr>
+</tbody>
+</table>
+<h2>Using the model programmatically</h2>
+<pre><code class="language-python">import model
+
+result = model.evaluate(model.Params(n_paths=50_000))
+print(result[&quot;stats&quot;][&quot;ann_yield&quot;], result[&quot;stats&quot;][&quot;sharpe&quot;])
+print(result[&quot;extra&quot;])            # model-specific diagnostics (PD, EL, capital, ...)
+</code></pre>
+<h2>Testing</h2>
+<pre><code class="language-bash">pytest -q
+</code></pre>
+<p>The suite is deterministic (fixed seeds) and runs in a few seconds.</p>
+<h2>Notes, limits and extensions</h2>
+<p>The logistic Z'-to-probability mapping is anchored at one point and its
+slope is a parameter; the market's leverage-only line is re-fitted for
+every parameter set, so the information gap is always measured against
+the market's best single-ratio view. With <code>logit_scale</code> of zero every
+firm maps to the anchor probability and the model has no information
+advantage, which is the natural null of the sweep.</p>
+<h2>License</h2>
+<p>MIT © 2026 Onoke Valentine — see <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/credit/credit-47-altman-z-score-loss-model/LICENSE">LICENSE</a>.</p>
+        </div>
+      </article>
+
+      <aside class="model-side">
+        <div class="card side-card">
+          <h2 class="side-title">Benchmark</h2>
+          <p class="side-sub">annualised · equal-weight benchmark on the same scenarios</p>
+          <dl class="side-metrics"><div class='sm'><dt>ann yield</dt><dd>+6.31%</dd></div><div class='sm'><dt>ann vol</dt><dd>6.39%</dd></div><div class='sm'><dt>Sharpe</dt><dd>0.99</dd></div><div class='sm'><dt>Sortino</dt><dd>1.24</dd></div><div class='sm'><dt>CVaR95</dt><dd>-2.01%</dd></div><div class='sm'><dt>MaxDD</dt><dd>-10.96%</dd></div><div class='sm'><dt>uplift</dt><dd>+0.82</dd></div><div class='sm'><dt>hit rate</dt><dd>95.1%</dd></div><div class='sm'><dt>alpha</dt><dd>+5.61%</dd></div><div class='sm'><dt>beta</dt><dd>0.53</dd></div></dl>
+          <div class="side-actions">
+            <a class="btn btn-primary btn-sm" href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/tree/main/credit/credit-47-altman-z-score-loss-model" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a class="btn btn-ghost btn-sm" href="../../#catalogue">← All models</a>
+          </div>
+        </div>
+        <nav class="card side-nav" aria-label="Neighbouring models">
+          <a class='side-navlink' href='../credit-46-davis-lo-infectious-defaults/index.html'><span class='side-navlabel'>← previous</span><span class='side-navtitle'>Davis-Lo Infectious Defaults</span></a>
+          <a class='side-navlink' href='../credit-48-variance-gamma-structural-default/index.html'><span class='side-navlabel'>next →</span><span class='side-navtitle'>Variance-Gamma Structural Default</span></a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">quant-yield-models<em>·100</em></p>
+      <p class="footer-note">Simulated research benchmarks — not investment advice.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/onoke-valentine/onoke-valentine-quant-yield-models-100/blob/main/CATALOG.md" target="_blank" rel="noopener">CATALOG.md</a>
+      <a href="../../#catalogue">Catalogue</a>
+      <a href="#article">Back to top ↑</a>
+    </nav>
+    <p class="footer-license">MIT © 2026 Onoke Valentine</p>
+  </div>
+</footer>
+</body>
+</html>

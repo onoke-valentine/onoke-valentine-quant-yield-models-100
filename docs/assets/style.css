@@ -214,6 +214,8 @@ td.num { text-align: right; font-family: var(--mono); font-size: 0.85rem; white-
 td .idx { font-family: var(--mono); color: var(--faint); font-size: 0.8rem; }
 .cell-model { display: flex; flex-direction: column; gap: 2px; min-width: 260px; }
 .cell-title { font-weight: 600; color: var(--text); }
+.cell-link { color: inherit; }
+.cell-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .cell-slug { font-family: var(--mono); font-size: 0.74rem; color: var(--faint); }
 .cell-tag {
   display: inline-block; margin-left: 8px; font-size: 0.66rem; font-weight: 700;
